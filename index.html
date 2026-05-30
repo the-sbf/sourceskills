@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Read Between the Lines | Kula Revise</title>
+<style>
+:root {
+  --bg: #F7F5F0; --surface: #FFF; --alt: #F0EDE6;
+  --ink: #1C1917; --soft: #57534E; --faint: #A8A29E;
+  --accent: #B45309; --accent-l: #FEF3C7;
+  --ok: #166534; --ok-bg: #DCFCE7;
+  --warn: #92400E; --warn-bg: #FEF9C3;
+  --err: #991B1B; --err-bg: #FEE2E2;
+  --teal: #0F766E; --teal-bg: #CCFBF1;
+  --r: 10px; --sh: 0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);font-family:Georgia,'Times New Roman',serif;color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:600px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.screen{display:none}.screen.active{display:block;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+button,.opt,.scaffold-slot,.order-frag,.flip-card,.hl-phrase,.anno{touch-action:manipulation}
+
+/* PROGRESS */
+.pbar{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(0,0,0,.06);z-index:100}
+.pfill{height:100%;background:var(--accent);transition:width .5s ease;width:0%}
+
+/* POINTS HUD */
+.hud{position:fixed;top:10px;right:12px;z-index:101;display:flex;align-items:center;gap:.4rem;background:var(--ink);color:#FDE68A;padding:.35rem .75rem;border-radius:20px;font-family:system-ui,sans-serif;font-size:.78rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:transform .15s}
+.hud.pop{transform:scale(1.15)}
+.hud-icon{font-size:.9rem}
+.hud-pts{min-width:20px;text-align:center}
+
+/* POINT POPUP */
+.pt-pop{position:fixed;top:40px;right:16px;z-index:102;color:#FDE68A;font-family:system-ui,sans-serif;font-size:.85rem;font-weight:700;pointer-events:none;animation:ptup .9s ease forwards}
+@keyframes ptup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+
+/* INTRO SCREEN */
+.intro-wrap{min-height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem 1rem}
+.intro-emoji{font-size:3.5rem;margin-bottom:1rem;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.intro-title{font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.1;margin-bottom:.6rem;font-weight:400;font-style:italic}
+.intro-sub{font-size:1rem;color:var(--soft);margin-bottom:1.5rem;max-width:380px}
+.intro-stats{display:flex;gap:1.5rem;margin-bottom:2rem;font-family:system-ui,sans-serif}
+.intro-stat{text-align:center}
+.intro-stat-num{font-size:1.5rem;font-weight:700;color:var(--accent)}
+.intro-stat-label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+
+/* TYPOGRAPHY */
+.tag{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;font-family:system-ui,sans-serif;margin-bottom:.4rem}
+h1{font-size:clamp(1.5rem,5vw,2rem);line-height:1.15;margin-bottom:.7rem;font-weight:400;font-style:italic}
+h2{font-size:1.15rem;line-height:1.3;margin-bottom:.5rem;font-weight:400;font-style:italic}
+p{margin-bottom:.7rem;font-size:.93rem}p:last-child{margin-bottom:0}
+.sm{font-size:.85rem}.soft{color:var(--soft)}.faint{color:var(--faint)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid rgba(0,0,0,.07);border-radius:var(--r);padding:1.2rem;margin-bottom:1rem;box-shadow:var(--sh)}
+
+/* SOURCE BOX */
+.src{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;padding:1.2rem;margin-bottom:1rem;box-shadow:var(--sh)}
+.src-meta{font-size:.73rem;color:var(--soft);font-family:system-ui,sans-serif;margin-bottom:.5rem;line-height:1.5}
+.src-meta strong{color:var(--ink)}
+.src-text{font-size:.93rem;line-height:1.7;font-style:italic}
+
+/* INSTA POST */
+.insta{background:var(--surface);border:1px solid rgba(0,0,0,.1);border-radius:var(--r);overflow:hidden;margin-bottom:1rem;box-shadow:var(--sh)}
+.insta-top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem}
+.insta-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#EF4444,#8B5CF6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.65rem;font-weight:700;font-family:system-ui,sans-serif}
+.insta-name{font-size:.8rem;font-weight:700;font-family:system-ui,sans-serif}
+.insta-sub{font-size:.62rem;color:var(--faint);font-family:system-ui,sans-serif}
+.insta-body{padding:0 1rem .7rem;font-family:system-ui,sans-serif;font-size:.86rem;line-height:1.55;font-style:normal}
+.insta-body p{font-family:system-ui,sans-serif;font-size:.86rem}
+.ht{color:#1D4ED8}
+.insta-foot{padding:.45rem 1rem .65rem;font-size:.7rem;color:var(--faint);font-family:system-ui,sans-serif;border-top:1px solid rgba(0,0,0,.05);display:flex;justify-content:space-between}
+.spon{font-size:.62rem;background:rgba(0,0,0,.05);padding:.12rem .45rem;border-radius:3px;color:var(--faint);font-family:system-ui,sans-serif}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:.45rem;margin-bottom:.75rem}
+.opt{display:flex;align-items:flex-start;gap:.7rem;padding:.85rem 1rem;background:var(--surface);border:1.5px solid rgba(0,0,0,.1);border-radius:var(--r);cursor:pointer;font-family:inherit;text-align:left;font-size:.9rem;line-height:1.5;color:var(--ink);transition:all .15s;width:100%}
+.opt:hover:not(.lk){border-color:var(--accent);background:var(--accent-l)}
+.opt.sel:not(.lk){border-color:var(--accent);background:var(--accent-l)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.no{border-color:var(--err);background:var(--err-bg)}
+.opt.dim{opacity:.4}
+.opt.lk{cursor:default}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:.72rem;font-weight:700;font-family:system-ui,sans-serif;transition:all .15s}
+.opt.sel .dot{border-color:var(--accent);background:var(--accent);color:#fff}
+.opt.ok .dot{border-color:var(--ok);background:var(--ok);color:#fff}
+.opt.no .dot{border-color:var(--err);background:var(--err);color:#fff}
+
+/* FEEDBACK */
+.fb{border-radius:var(--r);padding:.9rem 1rem;margin-bottom:.75rem;font-size:.88rem;line-height:1.6}
+.fb-ok{background:var(--ok-bg);border-left:3px solid var(--ok)}
+.fb-w{background:var(--warn-bg);border-left:3px solid var(--warn)}
+.fb-e{background:var(--err-bg);border-left:3px solid var(--err)}
+.fb-i{background:var(--teal-bg);border-left:3px solid var(--teal)}
+.fb-tag{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:.25rem;font-family:system-ui,sans-serif}
+.fb-ok .fb-tag{color:var(--ok)}.fb-w .fb-tag{color:var(--warn)}.fb-i .fb-tag{color:var(--teal)}
+
+/* SKILL GUIDE (legacy toggle, unused) */
+.sg-btn{display:none}
+.sg{display:none}
+
+/* TEXTAREA */
+textarea{width:100%;min-height:110px;padding:.85rem;border:1.5px solid rgba(0,0,0,.12);border-radius:var(--r);font-family:inherit;font-size:.9rem;line-height:1.6;resize:vertical;color:var(--ink);background:var(--surface)}
+textarea:focus{outline:none;border-color:var(--accent)}
+
+/* WORD COUNT */
+.wc{font-size:.75rem;font-family:system-ui,sans-serif;color:var(--faint);margin-top:.35rem;text-align:right}
+.wc.met{color:var(--ok)}
+.wc.wc-over{color:var(--err);font-weight:700}
+
+/* BUTTONS */
+.btn{display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.8rem 1.4rem;border:none;border-radius:var(--r);font-family:system-ui,sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .15s;width:100%;margin-top:.5rem}
+.btn-a{background:var(--accent);color:#fff}.btn-a:hover{filter:brightness(1.1)}
+.btn-a:disabled{opacity:.35;cursor:not-allowed}
+.btn-b{background:transparent;color:var(--ink);border:1.5px solid rgba(0,0,0,.14)}.btn-b:hover{background:var(--alt)}
+
+/* MARKS CHIP */
+.mc{display:inline-block;padding:.12rem .5rem;background:var(--accent-l);color:var(--accent);font-size:.68rem;font-weight:700;font-family:system-ui,sans-serif;border-radius:4px;letter-spacing:.04em}
+
+/* ANNOTATION */
+.anno{display:inline;padding:2px 0;cursor:pointer;border-radius:3px;transition:background .15s}
+.anno:hover{background:rgba(180,83,9,.1)}
+.anno.t-ok{background:var(--ok-bg);border-bottom:2px solid var(--ok)}
+.anno.t-no{background:var(--err-bg);border-bottom:2px solid var(--err)}
+.tag-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid rgba(0,0,0,.1);padding:.65rem 1rem;display:none;gap:.45rem;z-index:50;justify-content:center}
+.tag-bar.vis{display:flex}
+.tb{padding:.55rem 1rem;border-radius:var(--r);font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;border:1.5px solid}
+.tb-ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.tb-no{background:var(--err-bg);border-color:var(--err);color:var(--err)}
+.tb-cl{background:var(--alt);border-color:rgba(0,0,0,.14);color:var(--soft)}
+
+/* RESULTS */
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}
+.rb{background:var(--surface);border:1px solid rgba(0,0,0,.07);border-radius:var(--r);padding:.9rem;text-align:center}
+.rn{font-size:1.8rem;font-weight:400;font-style:italic;line-height:1.1}
+.rl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-family:system-ui,sans-serif;font-weight:600;margin-top:.2rem}
+.lbar{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.lname{font-size:.76rem;font-family:system-ui,sans-serif;font-weight:600;min-width:85px;color:var(--soft)}
+.ltrack{flex:1;height:7px;background:rgba(0,0,0,.06);border-radius:4px;overflow:hidden}
+.lfill{height:100%;border-radius:4px;transition:width .6s ease}
+.lsc{font-size:.76rem;font-family:system-ui,sans-serif;color:var(--soft);min-width:32px;text-align:right}
+
+/* REVEAL */
+.reveal{background:linear-gradient(135deg,#FEF3C7 0%,#FDE68A 100%);border:2px solid var(--accent);border-radius:var(--r);padding:1.4rem;margin-bottom:1rem;text-align:center}
+.reveal h2{color:var(--accent);margin-bottom:.4rem}
+
+.hid{display:none}
+.mt{margin-top:.75rem}
+
+/* STICKY SOURCE */
+.src-sticky{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;padding:.8rem 1rem;margin-bottom:.75rem;box-shadow:var(--sh);font-size:.82rem;line-height:1.55;max-height:180px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.src-sticky .src-meta{font-size:.68rem;margin-bottom:.35rem}
+.src-sticky .src-text{font-size:.82rem;line-height:1.55}
+
+/* INSTA MINI (for question screens) */
+.insta-mini{background:var(--surface);border:1px solid rgba(0,0,0,.1);border-radius:var(--r);padding:.7rem .9rem;margin-bottom:.75rem;font-family:system-ui,sans-serif;font-size:.8rem;line-height:1.5;max-height:160px;overflow-y:auto;box-shadow:var(--sh)}
+.insta-mini .im-head{font-weight:700;font-size:.75rem;margin-bottom:.3rem;color:var(--soft)}
+
+/* SKILL GUIDE (always visible) */
+.sg-always{background:var(--teal-bg);border-radius:var(--r);padding:.75rem .9rem;margin-bottom:.75rem;font-size:.84rem;line-height:1.55}
+.sg-always strong{color:var(--teal);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;font-family:system-ui,sans-serif}
+
+/* BACK BUTTON */
+.back{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;color:var(--soft);font-family:system-ui,sans-serif;cursor:pointer;background:none;border:none;padding:0;margin-bottom:.6rem;font-weight:500}
+.back:hover{color:var(--ink);text-decoration:underline}
+
+/* PRACTICE TIMER */
+.ptimer{position:fixed;top:10px;left:12px;z-index:101;display:flex;align-items:center;gap:.35rem;background:var(--surface);color:var(--ink);padding:.35rem .7rem;border-radius:20px;font-family:system-ui,sans-serif;font-size:.78rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);border:1px solid rgba(0,0,0,.08)}
+.ptimer-icon{font-size:.85rem}
+
+/* TIMER */
+.timer{display:inline-flex;align-items:center;gap:.35rem;font-family:system-ui,sans-serif;font-size:.85rem;font-weight:700;color:var(--err);padding:.3rem .7rem;background:var(--err-bg);border-radius:20px;margin-bottom:.5rem}
+.timer.urgent{animation:blink .6s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* GUIDE SCREENS */
+.guide-tag{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:700;font-family:system-ui,sans-serif;margin-bottom:.3rem}
+.guide-h{font-size:clamp(1.3rem,4.5vw,1.7rem);line-height:1.15;margin-bottom:.6rem;font-weight:400;font-style:italic;color:var(--teal)}
+.guide-stems{background:var(--alt);border-radius:var(--r);padding:.9rem 1rem;margin-bottom:.75rem;font-size:.88rem;line-height:1.6}
+.guide-stems em{display:block;margin-bottom:.25rem;color:var(--soft)}
+.guide-body{font-size:.9rem;margin-bottom:.75rem}
+
+/* STEP CARDS (Extraction) */
+.step-stack{margin-bottom:.75rem}
+.step-card{background:var(--surface);border:1.5px solid rgba(0,0,0,.08);border-radius:var(--r);padding:1rem;margin-bottom:.5rem;box-shadow:var(--sh);display:none}
+.step-card.vis{display:block;animation:up .3s ease}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-family:system-ui,sans-serif;font-size:.75rem;font-weight:700;margin-right:.5rem}
+.step-card h3{display:inline;font-size:.9rem;font-weight:700;font-family:system-ui,sans-serif}
+.step-card p{margin-top:.3rem;font-size:.86rem;color:var(--soft)}
+.step-next{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;color:var(--teal);font-family:system-ui,sans-serif;cursor:pointer;background:none;border:none;padding:.4rem 0;font-weight:600;margin-top:.3rem}
+.step-next:hover{text-decoration:underline}
+
+/* TRAP CARD */
+.trap{background:var(--warn-bg);border:1.5px solid rgba(146,64,14,.2);border-radius:var(--r);padding:1rem;margin-bottom:.75rem}
+.trap-head{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--warn);font-family:system-ui,sans-serif;margin-bottom:.3rem}
+.trap p{font-size:.88rem;line-height:1.6}
+
+/* HIGHLIGHT SOURCE (Extraction guide) */
+.hl-src{background:var(--surface);border-left:3px solid var(--teal);border-radius:0 var(--r) var(--r) 0;padding:1rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+.hl-src .src-meta{font-size:.7rem;color:var(--soft);font-family:system-ui,sans-serif;margin-bottom:.4rem}
+.hl-phrase{display:inline;padding:2px 4px;border-radius:3px;cursor:pointer;transition:all .15s;border-bottom:2px dashed var(--teal)}
+.hl-phrase:hover{background:rgba(15,118,110,.08)}
+.hl-phrase.hl-ok{background:var(--ok-bg);border-bottom:2px solid var(--ok);cursor:default}
+.hl-phrase.hl-no{background:var(--err-bg);border-bottom:2px solid var(--err);opacity:.5;cursor:default}
+.hl-phrase.hl-dim{opacity:.35;cursor:default;border-bottom-color:transparent}
+
+/* FLIP CARDS (Interpretation guide) */
+.flip-row{display:flex;flex-direction:column;gap:.6rem;margin-bottom:.75rem}
+.flip-card{perspective:800px;height:170px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);padding:1rem;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--sh)}
+.flip-front{background:var(--surface);border:1.5px solid rgba(0,0,0,.1)}
+.flip-back{background:var(--teal-bg);border:1.5px solid var(--teal);transform:rotateY(180deg)}
+.flip-label{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-family:system-ui,sans-serif;margin-bottom:.4rem}
+.flip-front .flip-label{color:var(--soft)}
+.flip-back .flip-label{color:var(--teal)}
+.flip-text{font-size:.88rem;line-height:1.55}
+.flip-front .flip-text{font-style:italic}
+.flip-hint{font-size:.72rem;color:var(--faint);font-family:system-ui,sans-serif;margin-top:.5rem;text-align:center}
+
+/* SLIDER (Evaluation guide) */
+.slider-box{background:var(--surface);border:1.5px solid rgba(0,0,0,.08);border-radius:var(--r);padding:1.2rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+.slider-q{font-size:.9rem;margin-bottom:.8rem;font-style:italic;line-height:1.5}
+.slider-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--soft);font-family:system-ui,sans-serif;margin-bottom:.3rem;font-weight:600}
+input[type="range"]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:linear-gradient(to right,var(--err),var(--warn),var(--ok));outline:none;margin-bottom:.5rem}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--surface);border:3px solid var(--teal);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.slider-insight{background:var(--teal-bg);border-radius:var(--r);padding:.8rem;font-size:.88rem;line-height:1.55;margin-top:.5rem;display:none}
+.slider-insight.vis{display:block;animation:up .3s ease}
+
+/* DRAG / TAP-TO-ORDER (Evidence guide) */
+.order-zone{margin-bottom:.75rem}
+.order-frag{background:var(--surface);border:1.5px solid rgba(0,0,0,.1);border-radius:var(--r);padding:.8rem 1rem;margin-bottom:.4rem;font-size:.86rem;line-height:1.5;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:.6rem;user-select:none}
+.order-frag:hover{border-color:var(--teal);background:rgba(15,118,110,.03)}
+.order-frag.placed{border-color:var(--teal);background:var(--teal-bg)}
+.order-frag.wrong{border-color:var(--err);background:var(--err-bg)}
+.order-frag.correct{border-color:var(--ok);background:var(--ok-bg)}
+.order-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.14);font-family:system-ui,sans-serif;font-size:.75rem;font-weight:700;flex-shrink:0;color:var(--soft);transition:all .15s}
+.order-frag.placed .order-num{background:var(--teal);border-color:var(--teal);color:#fff}
+.order-frag.correct .order-num{background:var(--ok);border-color:var(--ok);color:#fff}
+.order-recipe{background:var(--surface);border:1.5px solid rgba(0,0,0,.08);border-radius:var(--r);padding:1rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+.order-recipe h3{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--teal);font-family:system-ui,sans-serif;margin-bottom:.6rem}
+.recipe-item{margin-bottom:.7rem}
+.recipe-item strong{font-size:.85rem;font-family:system-ui,sans-serif;display:block;margin-bottom:.15rem}
+.recipe-item p{font-size:.84rem;color:var(--soft);margin-bottom:.15rem}
+.recipe-item em{font-size:.82rem;display:block;line-height:1.5;color:var(--ink)}
+.diff-table{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.75rem}
+.diff-col{background:var(--surface);border-radius:var(--r);padding:.8rem;font-size:.82rem;line-height:1.55;box-shadow:var(--sh)}
+.diff-col.diff-no{border-left:3px solid var(--err)}
+.diff-col.diff-ok{border-left:3px solid var(--ok)}
+.diff-label{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;font-family:system-ui,sans-serif;margin-bottom:.3rem}
+.diff-no .diff-label{color:var(--err)}
+.diff-ok .diff-label{color:var(--ok)}
+
+/* SCAFFOLD (Paragraph guide) */
+.scaffold{margin-bottom:.75rem}
+.scaffold-slot{background:var(--alt);border:1.5px dashed rgba(0,0,0,.12);border-radius:var(--r);padding:.85rem 1rem;margin-bottom:.4rem;cursor:pointer;transition:all .2s}
+.scaffold-slot:hover:not(.slot-open){background:rgba(15,118,110,.05);border-color:var(--teal)}
+.scaffold-slot.slot-open{background:var(--surface);border:1.5px solid rgba(0,0,0,.08);border-style:solid;cursor:default;box-shadow:var(--sh)}
+.slot-header{display:flex;align-items:center;justify-content:space-between}
+.slot-label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;font-family:system-ui,sans-serif;color:var(--faint)}
+.scaffold-slot.slot-open .slot-label{color:var(--teal)}
+.slot-tap{font-size:.7rem;color:var(--faint);font-family:system-ui,sans-serif}
+.scaffold-slot.slot-open .slot-tap{display:none}
+.slot-body{display:none;margin-top:.6rem}
+.scaffold-slot.slot-open .slot-body{display:block;animation:up .3s ease}
+.slot-body p{font-size:.86rem;line-height:1.55}
+.slot-body em{display:block;font-size:.84rem;line-height:1.55;background:var(--alt);padding:.6rem .8rem;border-radius:var(--r);margin-top:.35rem;margin-bottom:.35rem}
+.slot-marks{font-size:.72rem;font-family:system-ui,sans-serif;color:var(--accent);font-weight:600;margin-top:.3rem}
+.checklist{background:var(--surface);border:1.5px solid rgba(0,0,0,.08);border-radius:var(--r);padding:1rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+.checklist h3{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--teal);font-family:system-ui,sans-serif;margin-bottom:.5rem}
+.checklist label{display:flex;align-items:flex-start;gap:.5rem;font-size:.84rem;line-height:1.5;margin-bottom:.45rem;cursor:pointer;font-family:system-ui,sans-serif}
+.checklist input[type="checkbox"]{margin-top:3px;accent-color:var(--teal);width:18px;height:18px}
+
+/* COLLAPSIBLE SOURCE TOGGLE */
+.src-toggle{background:var(--surface);border:1.5px solid rgba(0,0,0,.1);border-radius:var(--r);margin-bottom:.5rem;overflow:hidden;box-shadow:var(--sh);cursor:pointer;touch-action:manipulation}
+.src-toggle-head{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;font-family:system-ui,sans-serif;font-size:.8rem}
+.src-toggle-head strong{color:var(--ink)}
+.src-arrow{color:var(--faint);font-size:.75rem;transition:transform .2s}
+.src-toggle.src-open .src-arrow{transform:rotate(90deg)}
+.src-toggle-body{display:none;padding:0 1rem .8rem;border-top:1px solid rgba(0,0,0,.06)}
+.src-toggle.src-open .src-toggle-body{display:block;animation:up .2s ease}
+.src-toggle-body .src-meta{font-size:.68rem;color:var(--soft);font-family:system-ui,sans-serif;margin-top:.5rem;margin-bottom:.35rem;line-height:1.5}
+.src-toggle-body .src-text{font-size:.82rem;line-height:1.6;font-style:italic}
+
+/* TEACHER TIP */
+.tip{background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--r);padding:1rem;margin-bottom:.75rem;box-shadow:var(--sh)}
+.tip-head{display:flex;align-items:center;gap:.4rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);font-family:system-ui,sans-serif;margin-bottom:.5rem}
+.tip-table{width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:.78rem;margin-top:.5rem;margin-bottom:.5rem}
+.tip-table th{background:var(--alt);padding:.5rem .6rem;text-align:left;font-weight:700;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);border-bottom:1.5px solid rgba(0,0,0,.1)}
+.tip-table td{padding:.5rem .6rem;border-bottom:1px solid rgba(0,0,0,.06);vertical-align:top;line-height:1.45}
+.tip-table td:first-child{font-weight:600;white-space:nowrap;width:70px}
+.tip-table tr:last-child td{border-bottom:none}
+
+/* FIREFOX SLIDER THUMB */
+input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--surface);border:3px solid var(--teal);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* PREVENT iOS ZOOM ON INPUT FOCUS */
+textarea,input[type="text"],input[type="range"]{font-size:16px}
+
+/* ACTIVE STATES FOR TOUCH */
+@media(hover:none){
+.opt:active:not(.lk){border-color:var(--accent);background:var(--accent-l)}
+.scaffold-slot:active:not(.slot-open){background:rgba(15,118,110,.08);border-color:var(--teal)}
+.order-frag:active:not(.placed):not(.correct):not(.wrong){border-color:var(--teal);background:rgba(15,118,110,.06)}
+.flip-card:active .flip-front{box-shadow:0 0 0 2px var(--teal)}
+.btn:active{transform:scale(.97)}
+.hl-phrase:active{background:rgba(15,118,110,.12)}
+.back:active{color:var(--ink)}
+.step-next:active{color:var(--ink)}
+/* Remove hover effects that linger on touch */
+.opt:hover:not(.lk){border-color:rgba(0,0,0,.1);background:var(--surface)}
+.order-frag:hover{border-color:rgba(0,0,0,.1);background:var(--surface)}
+}
+
+/* MOBILE OPTIMISATION */
+@media(max-width:480px){
+  /* Bigger touch targets */
+  .back{padding:.5rem .6rem .5rem 0;min-height:44px;display:inline-flex;align-items:center}
+  .step-next{padding:.5rem .6rem;min-height:44px}
+  .opt{padding:1rem;gap:.6rem;min-height:48px}
+  .tb{padding:.7rem 1.2rem;font-size:.82rem;min-height:44px}
+  .scaffold-slot{padding:1rem;min-height:48px}
+  .order-frag{padding:1rem;min-height:48px}
+  .checklist label{padding:.3rem 0;min-height:44px;align-items:center}
+  .checklist input[type="checkbox"]{width:22px;height:22px;margin-top:0}
+  
+  /* Bigger slider thumb */
+  input[type="range"]{height:10px}
+  input[type="range"]::-webkit-slider-thumb{width:32px;height:32px;border-width:3px}
+  input[type="range"]::-moz-range-thumb{width:32px;height:32px;border-width:3px}
+  
+  /* Highlight phrases: bigger tap area */
+  .hl-phrase{padding:4px 6px;border-bottom-width:3px}
+  
+  /* Source sticky: shorter on mobile, collapsible feel */
+  .src-sticky{max-height:130px;font-size:.78rem;padding:.6rem .8rem}
+  .src-sticky .src-meta{font-size:.65rem}
+  .src-sticky .src-text{font-size:.78rem;line-height:1.45}
+  
+  /* Insta mini: shorter */
+  .insta-mini{max-height:120px;font-size:.76rem;padding:.6rem .8rem}
+  
+  /* Diff table: stack vertically on small screens */
+  .diff-table{grid-template-columns:1fr;gap:.4rem}
+  
+  /* Flip cards: slightly taller on mobile for text wrapping */
+  .flip-card{height:180px}
+  .flip-text{font-size:.84rem}
+  
+  /* Tighter wrap padding on very small screens */
+  .wrap{padding:1rem .75rem 3rem}
+  
+  /* Cards: slightly less padding */
+  .card{padding:1rem}
+  .trap{padding:.85rem}
+  .slider-box{padding:1rem}
+  .order-recipe{padding:.85rem}
+  
+  /* Feedback: slightly compact */
+  .fb{padding:.75rem .85rem;font-size:.84rem}
+  
+  /* Intro stats: wrap on very narrow */
+  .intro-stats{flex-wrap:wrap;gap:1rem}
+  
+  /* Textarea: prevent iOS zoom */
+  textarea{font-size:16px;min-height:100px}
+  
+  /* Results grid: tighter */
+  .rg{gap:.5rem}
+  .rb{padding:.7rem}
+}
+
+/* VERY SMALL SCREENS (iPhone SE, older devices) */
+@media(max-width:360px){
+  .wrap{padding:.85rem .65rem 2.5rem}
+  .guide-stems{padding:.7rem .85rem;font-size:.84rem}
+  .guide-stems em{font-size:.82rem}
+  .opt{font-size:.84rem;padding:.85rem .8rem}
+  .order-frag{font-size:.82rem;padding:.85rem .8rem}
+  .flip-card{height:190px}
+  .flip-front,.flip-back{padding:.8rem}
+  .slot-body em{padding:.5rem .65rem;font-size:.8rem}
+  .recipe-item em{font-size:.78rem}
+  .intro-stats{gap:.8rem}
+  .intro-stat-num{font-size:1.3rem}
+  h1{font-size:clamp(1.3rem,5vw,1.7rem)}
+}
+
+/* DESKTOP */
+@media(min-width:768px){
+  body{background:#e8e4df}
+  .wrap{max-width:680px;padding:2rem 2.5rem 3rem;background:var(--bg);min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,.08)}
+  .pbar{max-width:680px;left:50%;transform:translateX(-50%)}
+  
+  /* Typography: more breathing room */
+  h1{font-size:1.85rem;margin-bottom:.8rem}
+  p{font-size:.95rem}
+  .sm{font-size:.88rem}
+  
+  /* Source stickies: more height */
+  .src-sticky{max-height:220px}
+  
+  /* Flip cards: side by side */
+  .flip-row{flex-direction:row}
+  .flip-card{flex:1;height:200px}
+  
+  /* Diff table: always horizontal */
+  .diff-table{grid-template-columns:1fr 1fr}
+  
+  /* Results grid: 2x2 */
+  .rg{grid-template-columns:1fr 1fr}
+  
+  /* Guide stems: tighter */
+  .guide-stems{max-width:540px}
+  
+  /* Buttons: not full width */
+  .btn{max-width:400px;margin-left:auto;margin-right:auto;display:block}
+  
+  /* Cards: more padding */
+  .card{padding:1.3rem}
+  .trap{padding:1.2rem}
+  .tip{padding:1.2rem}
+  
+  /* Options: more readable */
+  .opt{font-size:.9rem;padding:1rem 1.2rem}
+  
+  /* HUD + timer: positioned relative to wrap */
+  .hud{top:16px;right:24px}
+  .ptimer{top:16px;left:24px}
+  
+  /* Intro: centred feel */
+  .intro-stats{justify-content:center;gap:2rem}
+  .intro-stat-num{font-size:1.8rem}
+}
+
+/* LARGE DESKTOP */
+@media(min-width:1024px){
+  .wrap{max-width:720px;padding:2.5rem 3rem 4rem}
+  .pbar{max-width:720px}
+  h1{font-size:2rem}
+  .flip-card{height:210px}
+  .src-sticky{max-height:240px}
+}
+</style>
+</head>
+<body>
+<div class="pbar"><div class="pfill" id="pf"></div></div>
+<div class="hud hid" id="hud"><span class="hud-icon">⚡</span><span class="hud-pts" id="hud-pts">0</span></div>
+<div class="ptimer hid" id="ptimer"><span class="ptimer-icon">⏱</span><span id="ptimer-val">0:00</span></div>
+<div class="wrap">
+
+<!-- INTRO -->
+<div class="screen active" id="s-intro">
+<div class="intro-wrap">
+<div class="intro-emoji">🔍</div>
+<div class="intro-title">Read Between the Lines</div>
+<p class="intro-sub">Someone is trying to shape what you think. Can you spot how? An Instagram post. A political speech. A prisoner's letter. Same skills. Same game.</p>
+<div class="intro-stats">
+<div class="intro-stat"><div class="intro-stat-num">19</div><div class="intro-stat-label">Questions</div></div>
+<div class="intro-stat"><div class="intro-stat-num">5</div><div class="intro-stat-label">Guides</div></div>
+<div class="intro-stat"><div class="intro-stat-num">⚡</div><div class="intro-stat-label">Points</div></div>
+<div class="intro-stat"><div class="intro-stat-num">3</div><div class="intro-stat-label">Sources</div></div>
+</div>
+<button class="btn btn-a" style="max-width:300px" id="go-start">I'm ready →</button>
+</div>
+</div>
+
+<!-- S0: RECOGNISE -->
+<div class="screen" id="s0">
+<div class="tag">Before we begin</div>
+<div class="timer" id="s0-timer">⏱ <span id="s0-time">10</span>s</div>
+<h1>You already know how to do this.</h1>
+<p>Quick question. No right answer. You have 10 seconds.</p>
+<div class="card">
+<p>You're scrolling through Instagram. You see a post from someone you follow. It's about something you care about. It looks convincing.</p>
+<p><strong>What do you usually do?</strong></p>
+</div>
+<div class="opts" id="r-opts">
+<button class="opt" data-v="share"><span class="dot"></span><span>Like it or share it. It speaks to you, so that's enough.</span></button>
+<button class="opt" data-v="check"><span class="dot"></span><span>Check who posted it and whether they have a reason to push this.</span></button>
+<button class="opt" data-v="scroll"><span class="dot"></span><span>Keep scrolling. You've seen too many posts like this to care.</span></button>
+</div>
+<button class="btn btn-a hid" id="go1">Let's test that →</button>
+</div>
+
+<!-- S1: THE POST + FREE WRITE -->
+<div class="screen" id="s1">
+<button class="back" onclick="go('s0')">← Back</button>
+<div class="tag">The post</div>
+<h1>Read this carefully. Then tell us what you think.</h1>
+
+<div class="insta">
+<div class="insta-top">
+  <div class="insta-av">KM</div>
+  <div><div class="insta-name">@kaymolefi_</div><div class="insta-sub">Sponsored</div></div>
+</div>
+<div class="insta-body">
+  <p>Real talk. I failed matric the first time. Nobody believed in me. But I taught myself to study smarter, not harder, and now I'm living proof it works. 💪</p>
+  <p>If you're struggling right now, don't give up. I've put everything I know into one place. My study system changed MY life. Link in bio.</p>
+  <p><span class="ht">#StudySmart</span> <span class="ht">#MatricMotivation</span> <span class="ht">#NeverGiveUp</span> <span class="ht">#Ad</span></p>
+</div>
+<div class="insta-foot">
+  <span>14,302 likes</span>
+  <span class="spon">Paid partnership with LearnFast Pro</span>
+</div>
+</div>
+
+<div class="card">
+<p><strong>Write your honest reaction.</strong> What do you think this post is really about? Who benefits from it? Would you trust what it says? Why or why not?</p>
+<p class="sm soft">Write at least 70 characters. Say what you actually think, not what you think we want to hear.</p>
+<textarea id="fw" placeholder="What's your take on this post?"></textarea>
+<div class="wc" id="fw-wc">0 / 70 characters</div>
+</div>
+<button class="btn btn-a" id="go2" disabled>Now let's pull it apart →</button>
+</div>
+
+<!-- S2: CONTEMP Q1 EXTRACT -->
+<div class="screen" id="s2">
+<button class="back" onclick="go('s1')">← Back</button>
+<div class="tag">The post: Question 1 of 3</div>
+<div class="insta-mini"><div class="im-head">@kaymolefi_ · Sponsored · Paid partnership with LearnFast Pro</div>"Real talk. I failed matric the first time. Nobody believed in me. But I taught myself to study smarter, not harder, and now I'm living proof it works... If you're struggling right now, don't give up. I've put everything I know into one place. My study system changed MY life. Link in bio." #StudySmart #Ad</div>
+<h2>What does the post actually say?</h2>
+<p>According to the post, what reason does @kaymolefi_ give for sharing this content?</p>
+<div class="opts" data-q="cq1">
+<button class="opt" data-i="0"><span class="dot"></span><span>She failed matric, discovered a better study approach, and wants to help others avoid the same struggle.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>She's partnered with LearnFast Pro and is being paid to promote their study system to her followers.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>She wants to build her personal brand as a study coach so she can launch her own online courses.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>She wants matric learners to know that natural talent matters less than finding the right technique.</span></button>
+</div>
+<div id="cq1-fb" class="hid"></div>
+<button class="btn btn-a hid" id="go3">Next question →</button>
+</div>
+
+<!-- S3: CONTEMP Q2 INTERPRET -->
+<div class="screen" id="s3">
+<button class="back" onclick="go('s2')">← Back</button>
+<div class="tag">The post: Question 2 of 3</div>
+<div class="insta-mini"><div class="im-head">@kaymolefi_ · Sponsored · Paid partnership with LearnFast Pro</div>"Real talk. I failed matric the first time. Nobody believed in me. But I taught myself to study smarter, not harder, and now I'm living proof it works... If you're struggling right now, don't give up. I've put everything I know into one place. My study system changed MY life. Link in bio." #StudySmart #Ad</div>
+<h2>What is the post actually doing?</h2>
+<p>What is the real purpose of this post?</p>
+<div class="opts" data-q="cq2">
+<button class="opt" data-i="0"><span class="dot"></span><span>It builds trust through a personal story so followers feel a connection, then directs them to a paid product via the "link in bio."</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>It gives free study advice funded by brand deals, letting the creator share her experience without charging followers directly.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>It positions the creator as a success story so she gains followers, which increases her value to future sponsors.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>It pressures struggling learners into buying something by making them feel like failures if they don't act on the advice.</span></button>
+</div>
+<div id="cq2-fb" class="hid"></div>
+<button class="btn btn-a hid" id="go4">Next question →</button>
+</div>
+
+<!-- S4: CONTEMP Q3 EVALUATE -->
+<div class="screen" id="s4">
+<button class="back" onclick="go('s3')">← Back</button>
+<div class="tag">The post: Question 3 of 3</div>
+<div class="insta-mini"><div class="im-head">@kaymolefi_ · Sponsored · Paid partnership with LearnFast Pro</div>"Real talk. I failed matric the first time. Nobody believed in me. But I taught myself to study smarter, not harder, and now I'm living proof it works... If you're struggling right now, don't give up. I've put everything I know into one place. My study system changed MY life. Link in bio." #StudySmart #Ad</div>
+<h2>Can you trust it?</h2>
+<p>How reliable is this post as evidence that the "study smarter" method actually works?</p>
+<div class="opts" data-q="cq3">
+<button class="opt" data-i="0"><span class="dot"></span><span>Unreliable for judging the method, because the paid partnership means the creator profits from a positive review. But useful as evidence of how companies use influencers to sell to young people.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>Reliable for judging the method, because the creator's own experience of failing and recovering is direct evidence that the approach works. But limited because one person's story doesn't prove it works for everyone.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>Unreliable for judging the method, because the 14,302 likes show the post is popular but popularity doesn't prove the study system is effective. But useful as evidence that motivational content resonates with matric learners.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>Reliable for judging the method, because the creator has no reason to promote something that doesn't work since it would damage her reputation. But limited because we can't verify her matric results independently.</span></button>
+</div>
+<div id="cq3-fb" class="hid"></div>
+<button class="btn btn-a hid" id="go5">See what you just did →</button>
+</div>
+
+<!-- S5: REVEAL -->
+<div class="screen" id="s5">
+<div class="reveal">
+<h2>You just did source analysis.</h2>
+<p>The exact same skills historians use on speeches, propaganda, letters, and newspaper reports. You already know how to do this.</p>
+</div>
+
+<div class="card" id="fw-reflect">
+<!-- learner's own words shown back to them -->
+</div>
+
+<div class="card">
+<p>Every source in History is someone's Instagram post. Someone created it, at a specific time, for a specific reason, to reach a specific audience. A government speech, a propaganda poster, a prisoner's letter: each one was made by someone with a perspective and a purpose.</p>
+<p>Same four questions. Same skills. Now with a historical source.</p>
+</div>
+<button class="btn btn-a" id="go6">Take me to the real thing →</button>
+</div>
+
+<!-- S6: HISTORICAL SOURCE INTRO -->
+<div class="screen" id="s6">
+<button class="back" onclick="go('s5')">← Back</button>
+<div class="tag">Learning: Source A</div>
+<h1>The source.</h1>
+<div class="src" id="srcA">
+<div class="src-meta"><strong>Source A</strong>: Extract from a speech by Hendrik Verwoerd, Prime Minister of South Africa, to the House of Assembly, January 1962. Verwoerd was the architect of grand apartheid and served as Prime Minister from 1958 until his assassination in 1966.</div>
+<div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div>
+</div>
+<p>Read it carefully. You'll need to come back to it for the next four questions.</p>
+<button class="btn btn-a" id="go7">Start →</button>
+</div>
+
+<!-- S6a: GUIDE: EXTRACTION -->
+<div class="screen" id="s6a">
+<button class="back" onclick="go('s6')">← Back to source</button>
+<div class="guide-tag">How to answer: Extraction</div>
+<div class="guide-h">Find it. Don't invent it.</div>
+<div class="guide-stems">
+<p>The exam will ask you things like:</p>
+<em>"According to Source A, what does…?"</em>
+<em>"Refer to Source B. Identify TWO reasons why…"</em>
+<em>"What evidence is there in the source that…?"</em>
+</div>
+<p class="guide-body">These questions are asking you to <strong>find information that's directly stated in the source</strong>. Not what you think. Not what you know from class. What the source <em>says</em>.</p>
+
+<div class="step-stack" id="ext-steps">
+<div class="step-card vis" id="ext-s1">
+<span class="step-num">1</span><h3>Read the question. Spot the keywords.</h3>
+<p>The question tells you exactly what to look for. Underline the key words mentally before you touch the source.</p>
+<button class="step-next" onclick="document.getElementById('ext-s2').classList.add('vis')">Next step ↓</button>
+</div>
+<div class="step-card" id="ext-s2">
+<span class="step-num">2</span><h3>Scan the source. Find the match.</h3>
+<p>Go through the source looking for where those keywords (or their synonyms) appear. The answer is in the source. You're not making it up.</p>
+<button class="step-next" onclick="document.getElementById('ext-s3').classList.add('vis')">Next step ↓</button>
+</div>
+<div class="step-card" id="ext-s3">
+<span class="step-num">3</span><h3>Use the source's own words (but don't just copy).</h3>
+<p>Pull out the relevant information and put it in your own sentence. If the question asks for TWO things, give TWO things. Don't give one and hope for the best.</p>
+</div>
+</div>
+
+<div class="trap">
+<div class="trap-head">⚠️ The trap that kills your mark</div>
+<p>Giving your own knowledge instead of what the source says. If the question says "According to Source A," your answer must come from Source A. Not from your textbook, not from your notes, not from what your teacher said. Source. Only.</p>
+</div>
+
+<div class="card">
+<p class="sm" style="font-weight:600;font-family:system-ui,sans-serif;color:var(--teal);margin-bottom:.5rem">Try it.</p>
+<div class="hl-src">
+<div class="src-meta">Source: Extract from a newspaper report, <em>The Rand Daily Mail</em>, 17 June 1976.</div>
+<p class="src-text" style="font-size:.88rem">"<span class="hl-phrase" data-hl="0">Thousands of students</span> <span class="hl-phrase" data-hl="2">marched through the streets of Soweto yesterday,</span> protesting against <span class="hl-phrase" data-hl="1">the government's decision to enforce Afrikaans as a medium of instruction in Black schools.</span>"</p>
+</div>
+<p class="sm"><strong>According to this source, what were the students protesting against?</strong></p>
+<p class="sm soft">Tap the phrase that answers the question.</p>
+<div id="hl-fb" class="hid"></div>
+</div>
+
+<button class="btn btn-a hid" id="guide-ext-go">Got it. Show me the question →</button>
+</div>
+
+<!-- S7: HIST Q1 EXTRACT -->
+<div class="screen" id="s7">
+<button class="back" onclick="go('s6a')">← Back to guide</button>
+<div class="tag">Source A: Extract <span class="mc">2 marks</span></div>
+<div class="src-sticky"><div class="src-meta"><strong>Source A</strong>: Verwoerd, PM of South Africa, speech to House of Assembly, January 1962.</div><div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div></div>
+<p>According to Source A, what does Verwoerd claim the government's policy is designed to achieve?</p>
+<div class="opts" data-q="hq1">
+<button class="opt" data-i="0"><span class="dot"></span><span>To give non-White groups self-government in their own areas and allow each group to preserve its identity.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>To remove non-White people from South Africa and resettle them in neighbouring countries over time.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>To integrate all racial groups into one society through a gradual process of reform and negotiation.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>To maintain white control through military enforcement of racial boundaries across all provinces.</span></button>
+</div>
+<div id="hq1-fb" class="hid"></div>
+<button class="btn btn-a hid" id="go8">Next: Interpretation →</button>
+</div>
+
+<!-- S7a: GUIDE: INTERPRETATION -->
+<div class="screen" id="s7a">
+<button class="back" onclick="go('s7')">← Back</button>
+<div class="guide-tag">How to answer: Interpretation</div>
+<div class="guide-h">Not what it says. What it's doing.</div>
+<div class="guide-stems">
+<p>The exam will ask you things like:</p>
+<em>"What is the message of Source A regarding…?"</em>
+<em>"What does the cartoonist suggest about…?"</em>
+<em>"Explain what the author implies about…"</em>
+</div>
+<p class="guide-body">These questions are asking you to <strong>explain the meaning or purpose behind the source</strong>. Not what the words literally say (you already did that in extraction). What is the creator <em>trying to make you think, feel, or believe</em>?</p>
+
+<div class="step-stack">
+<div class="step-card vis">
+<span class="step-num">1</span><h3>Start with what it says (you already know this).</h3>
+<p>Do a quick mental extraction. What are the key claims or images?</p>
+</div>
+<div class="step-card vis">
+<span class="step-num">2</span><h3>Now ask: WHY these words? WHY this image?</h3>
+<p>The creator chose specific language, specific details, a specific tone. Those choices are deliberate. What effect are they designed to have?</p>
+</div>
+<div class="step-card vis">
+<span class="step-num">3</span><h3>Connect to context.</h3>
+<p>Who created this? When? For what audience? The same words mean different things depending on who's speaking and why.</p>
+</div>
+</div>
+
+<p class="sm" style="font-weight:600;font-family:system-ui,sans-serif;color:var(--teal);margin-bottom:.5rem">Tap each card to flip it.</p>
+<div class="flip-row">
+<div class="flip-card" id="flip1" onclick="this.classList.toggle('flipped');checkFlips()">
+<div class="flip-inner">
+<div class="flip-front">
+<div class="flip-label">Says</div>
+<div class="flip-text">"We stand for the development of non-White peoples"</div>
+<div class="flip-hint">Tap to see what it means ↻</div>
+</div>
+<div class="flip-back">
+<div class="flip-label">Means</div>
+<div class="flip-text">Verwoerd reframes forced racial separation as a positive policy of empowerment. The word "development" makes dispossession sound like progress.</div>
+</div>
+</div>
+</div>
+<div class="flip-card" id="flip2" onclick="this.classList.toggle('flipped');checkFlips()">
+<div class="flip-inner">
+<div class="flip-front">
+<div class="flip-label">Says</div>
+<div class="flip-text">"Our policy is not one that rests on feelings of superiority"</div>
+<div class="flip-hint">Tap to see what it means ↻</div>
+</div>
+<div class="flip-back">
+<div class="flip-label">Means</div>
+<div class="flip-text">By explicitly denying superiority, Verwoerd acknowledges the accusation exists. He tries to neutralise it without actually changing the policy.</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="trap">
+<div class="trap-head">⚠️ The trap that kills your mark</div>
+<p>Describing instead of interpreting. "The source says Verwoerd talked about development" is extraction: you're just repeating what it says. "Verwoerd uses the word 'development' to make forced separation sound beneficial" is interpretation: you're explaining what the language <em>does</em>. The examiner can see the difference in one sentence.</p>
+</div>
+
+<button class="btn btn-a hid" id="guide-int-go">Got it. Show me the question →</button>
+</div>
+
+<!-- S8: HIST Q2 INTERPRET -->
+<div class="screen" id="s8">
+<button class="back" onclick="go('s7a')">← Back to guide</button>
+<div class="tag">Source A: Interpret <span class="mc">3 marks</span></div>
+<div class="src-sticky"><div class="src-meta"><strong>Source A</strong>: Verwoerd, PM of South Africa, speech to House of Assembly, January 1962.</div><div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div></div>
+<p>Verwoerd uses words like "development," "full opportunities," and "not one that rests on feelings of superiority." What is this language doing?</p>
+<div class="opts" data-q="hq2">
+<button class="opt" data-i="0"><span class="dot"></span><span>It accurately describes the policy as non-White communities experienced it at the time of the speech.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>It reframes forced racial separation as a policy of empowerment, making dispossession sound like development.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>It signals to the international community that South Africa intends to move gradually towards equality.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>It uses standard parliamentary phrasing without a deliberate rhetorical strategy behind the word choices.</span></button>
+</div>
+<div id="hq2-fb" class="hid"></div>
+<button class="btn btn-a hid" id="go9">Next: Evaluation →</button>
+</div>
+
+<!-- S8a: GUIDE: EVALUATION -->
+<div class="screen" id="s8a">
+<button class="back" onclick="go('s8')">← Back</button>
+<div class="guide-tag">How to answer: Evaluation</div>
+<div class="guide-h">Reliable for what?</div>
+<div class="guide-stems">
+<p>The exam will ask you things like:</p>
+<em>"How useful is Source A for a historian studying…?"</em>
+<em>"Comment on the reliability of Source B as evidence of…"</em>
+<em>"What are the limitations of this source?"</em>
+</div>
+<p class="guide-body">These questions are asking you to <strong>judge how much you can trust the source, and for what purpose</strong>. No source is simply "reliable" or "unreliable." It depends on what you're using it for.</p>
+
+<div class="card" id="eval-checklist">
+<p class="sm" style="font-weight:600;font-family:system-ui,sans-serif;color:var(--teal);margin-bottom:.5rem">The five questions to ask. Tap each to reveal.</p>
+<div class="scaffold">
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkEvalChecks()">
+<div class="slot-header"><span class="slot-label">☐ Who created it?</span><span class="slot-tap">Tap</span></div>
+<div class="slot-body"><p>A government leader defending policy? A prisoner challenging it? A journalist reporting events? Their position shapes what they say and why.</p></div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkEvalChecks()">
+<div class="slot-header"><span class="slot-label">☐ When was it created?</span><span class="slot-tap">Tap</span></div>
+<div class="slot-body"><p>Written during events, or years later? Close to the events means more detail but more emotion. Further away means more perspective but less accuracy.</p></div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkEvalChecks()">
+<div class="slot-header"><span class="slot-label">☐ Why was it created?</span><span class="slot-tap">Tap</span></div>
+<div class="slot-body"><p>To persuade? To inform? To justify? To record? The purpose tells you what the source is trying to do, and what it might leave out.</p></div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkEvalChecks()">
+<div class="slot-header"><span class="slot-label">☐ What's missing?</span><span class="slot-tap">Tap</span></div>
+<div class="slot-body"><p>Every source shows one perspective. Whose voice isn't here? What wouldn't the creator want you to know?</p></div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkEvalChecks()">
+<div class="slot-header"><span class="slot-label">☐ Reliable FOR WHAT?</span><span class="slot-tap">Tap</span></div>
+<div class="slot-body"><p>A propaganda poster is terrible evidence of what life was actually like, but brilliant evidence of what the government wanted people to believe. Same source. Different question. Different answer.</p></div>
+</div>
+</div>
+</div>
+
+<button class="btn btn-a" id="guide-eval-try">Try it →</button>
+</div>
+
+<!-- S8a2: GUIDE: EVALUATION (slider 1) -->
+<div class="screen" id="s8a2">
+<button class="back" onclick="go('s8a')">← Back</button>
+<div class="guide-tag">How to answer: Evaluation</div>
+<div class="guide-h">Test your instinct.</div>
+
+<div class="slider-box" id="eval-slider1">
+<p class="slider-q">A government speech says "our economy is thriving." How reliable is this as evidence that the economy was <strong>actually thriving</strong>?</p>
+<div class="slider-labels"><span>Completely unreliable</span><span>Completely reliable</span></div>
+<input type="range" id="slider1" min="0" max="100" value="50">
+<button class="btn btn-b" id="slider1-go" style="margin-top:.3rem">Lock in →</button>
+</div>
+</div>
+
+<!-- S8b: GUIDE: EVALUATION pt.2 -->
+<div class="screen" id="s8b">
+<button class="back" onclick="go('s8a2')">← Back</button>
+<div class="guide-tag">How to answer: Evaluation</div>
+<div class="guide-h">Same source. Different question.</div>
+
+<div class="slider-box" id="eval-slider2">
+<p class="slider-q">Same speech. Now: how reliable is it as evidence of <strong>what the government wanted citizens to believe</strong> about the economy?</p>
+<div class="slider-labels"><span>Completely unreliable</span><span>Completely reliable</span></div>
+<input type="range" id="slider2" min="0" max="100" value="50">
+<button class="btn btn-b" id="slider2-go" style="margin-top:.3rem">Lock in →</button>
+</div>
+
+<div class="slider-insight hid" id="slider-insight">
+<p><strong>That shift is the whole skill.</strong> The source didn't change. The question changed. That's what "reliable for what?" means.</p>
+</div>
+
+<div class="trap">
+<div class="trap-head">⚠️ The trap that kills your mark</div>
+<p>"This source is biased, so it is unreliable." This is the single most common error in History exams. Every source has a perspective. That doesn't make it useless. It makes it useful for <em>understanding that perspective</em>. An examiner who reads "biased therefore unreliable" knows you haven't understood evaluation. Replace it with: "This source is limited for [purpose X] because [reason], but useful for [purpose Y] because [reason]."</p>
+</div>
+
+<button class="btn btn-a hid" id="guide-eval-go">Got it. Show me the question →</button>
+</div>
+
+<!-- S9: HIST Q3 EVALUATE -->
+<div class="screen" id="s9">
+<button class="back" onclick="go('s8b')">← Back to guide</button>
+<div class="tag">Source A: Evaluate <span class="mc">3 marks</span></div>
+<div class="src-sticky"><div class="src-meta"><strong>Source A</strong>: Verwoerd, PM of South Africa, speech to House of Assembly, January 1962.</div><div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div></div>
+<p>How useful is Source A for a historian studying the impact of apartheid on non-White South Africans?</p>
+<div class="opts" data-q="hq3">
+<button class="opt" data-i="0"><span class="dot"></span><span>Very useful for understanding impact, because as Prime Minister Verwoerd had direct knowledge of the policy's effects and his position gives his claims authority.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>Not useful for any purpose, because Verwoerd supported apartheid and his bias means nothing he says can be trusted or used by a historian.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>Limited for understanding impact, because Verwoerd had every reason to present the policy positively. But useful as evidence of how the government justified apartheid publicly.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>Useful only with corroboration, because a single source cannot be assessed for reliability on its own. Other sources would need to confirm or contradict it.</span></button>
+</div>
+<div id="hq3-fb" class="hid"></div>
+<button class="btn btn-a hid" id="go10">Next: Use as evidence →</button>
+</div>
+
+<!-- S9a: GUIDE: USING EVIDENCE -->
+<div class="screen" id="s9a">
+<button class="back" onclick="go('s9')">← Back</button>
+<div class="guide-tag">How to answer: Using evidence</div>
+<div class="guide-h">Make the source prove something.</div>
+<div class="guide-stems">
+<p>The exam will ask you things like:</p>
+<em>"Using Source A, explain how/why…"</em>
+<em>"What evidence in the source supports the view that…?"</em>
+<em>"Refer to Source B. How does it show that…?"</em>
+</div>
+<p class="guide-body">These questions are asking you to <strong>use the source to support a historical argument</strong>. Not just mention it. Not just quote it. Make it <em>work for you</em>.</p>
+
+<div class="order-recipe">
+<h3>🧾 The evidence answer recipe</h3>
+<div class="recipe-item">
+<strong>Ingredient 1: Your claim</strong>
+<p>Start with a clear statement that answers the question.</p>
+<em>"The apartheid government used language to disguise the reality of segregation."</em>
+</div>
+<div class="recipe-item">
+<strong>Ingredient 2: Your evidence</strong>
+<p>Pull a specific detail from the source that supports your claim.</p>
+<em>"Verwoerd describes forced separation as 'development' and claims it gives groups 'full opportunities for self-government.'"</em>
+</div>
+<div class="recipe-item">
+<strong>Ingredient 3: Your analysis</strong>
+<p>Explain the link. Don't leave it to the examiner to figure out.</p>
+<em>"This language reframes dispossession as empowerment, revealing how the state used rhetoric to make an oppressive system sound reasonable."</em>
+</div>
+</div>
+
+<button class="btn btn-a" id="guide-evi-next">Now see the difference it makes →</button>
+</div>
+
+<!-- S9b: GUIDE: USING EVIDENCE pt.2 -->
+<div class="screen" id="s9b">
+<button class="back" onclick="go('s9a')">← Back</button>
+<div class="guide-tag">How to answer: Using evidence</div>
+<div class="guide-h">Describing vs. analysing.</div>
+
+<div class="diff-table">
+<div class="diff-col diff-no">
+<div class="diff-label">❌ Describing</div>
+<p>"Verwoerd says the policy gives people self-government."</p>
+</div>
+<div class="diff-col diff-ok">
+<div class="diff-label">✅ Analysing</div>
+<p>"Verwoerd's claim of 'self-government' masks the reality that Black South Africans were confined to 13% of the land with no meaningful political power."</p>
+</div>
+</div>
+<p class="sm soft">The left side is extraction. The right side is evidence use. The marks live on the right.</p>
+
+<div class="card">
+<p class="sm" style="font-weight:600;font-family:system-ui,sans-serif;color:var(--teal);margin-bottom:.5rem">Build it. Tap the sentences in the right order: Claim → Evidence → Analysis.</p>
+<div class="order-zone" id="order-zone">
+<div class="order-frag" data-order="3" onclick="placeOrder(this)">
+<span class="order-num"></span>
+<span>This reveals how the government used positive language to disguise oppression.</span>
+</div>
+<div class="order-frag" data-order="1" onclick="placeOrder(this)">
+<span class="order-num"></span>
+<span>The apartheid government deliberately used language to legitimise racial segregation.</span>
+</div>
+<div class="order-frag" data-order="2" onclick="placeOrder(this)">
+<span class="order-num"></span>
+<span>Verwoerd describes apartheid as giving groups "full opportunities for self-government."</span>
+</div>
+</div>
+<div id="order-fb" class="hid"></div>
+<button class="btn btn-b hid" id="order-reset" onclick="resetOrder()">Try again</button>
+</div>
+
+<div class="trap">
+<div class="trap-head">⚠️ The trap that kills your mark</div>
+<p>Quoting the source and stopping. "Verwoerd says 'full opportunities for self-government.'" And then nothing. The examiner thinks: <em>So what? What does that prove?</em> If you don't explain what the evidence means for your argument, you've described. You haven't analysed. The marks are in the "so what."</p>
+</div>
+
+<button class="btn btn-a hid" id="guide-evi-go">Got it. Show me the question →</button>
+</div>
+
+<!-- S10: HIST Q4 EVIDENCE -->
+<div class="screen" id="s10">
+<button class="back" onclick="go('s9b')">← Back to guide</button>
+<div class="tag">Source A: Use as evidence <span class="mc">4 marks</span></div>
+<div class="src-sticky"><div class="src-meta"><strong>Source A</strong>: Verwoerd, PM of South Africa, speech to House of Assembly, January 1962.</div><div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div></div>
+<p>Using Source A, explain how the apartheid government used language to legitimise racial segregation. Write 2-3 sentences.</p>
+<textarea id="ev-a" placeholder="Write your answer here..."></textarea>
+<button class="btn btn-a mt" id="ev-sub">Submit and see model answer</button>
+<div id="hq4-fb" class="hid"></div>
+<button class="btn btn-a hid" id="go11">Continue →</button>
+</div>
+
+<!-- S11: TRANSFER -->
+<div class="screen" id="s11">
+<button class="back" onclick="go('s10')">← Back</button>
+<div class="tag">The bigger picture</div>
+<h1>Same skill. Every source. Every day.</h1>
+<div class="card" id="tf-cb"><!-- dynamic --></div>
+<div class="card">
+<p>The questions you asked about Verwoerd's speech are the same ones you asked about @kaymolefi_'s Instagram post. Who made this? Why? What are they trying to make me think? What's missing?</p>
+<p>That's not just a History skill. That's how you protect yourself from anyone who wants to shape what you believe.</p>
+</div>
+<button class="btn btn-a" id="go12">Now step into the examiner's chair →</button>
+</div>
+
+<!-- S12: MARK THIS ANSWER -->
+<div class="screen" id="s12">
+<button class="back" onclick="go('s11')">← Back</button>
+<div class="tag">Mark this answer</div>
+<h1>What would the examiner say?</h1>
+<p>A learner answered: <em>"Using Source A, explain how the apartheid government used language to legitimise racial segregation."</em></p>
+<p class="sm soft">Tap each sentence to tag it as a <strong style="color:var(--ok)">strength</strong> or <strong style="color:var(--err)">weakness</strong>. Tag at least 3 sentences.</p>
+
+<div class="card">
+<div class="src-text" id="mta-txt">
+<span class="anno" data-s="0">Verwoerd's speech talks about separate development for non-White people. </span>
+<span class="anno" data-s="1">He uses words like "development" and "full opportunities" which makes the policy sound positive and fair. </span>
+<span class="anno" data-s="2">This shows that apartheid was bad. </span>
+<span class="anno" data-s="3">The Bantustans were overcrowded and underfunded areas where Black South Africans were forced to live. </span>
+<span class="anno" data-s="4">So Verwoerd is biased and you can't believe anything he says.</span>
+</div>
+</div>
+
+<div class="tag-bar" id="tbar">
+<button class="tb tb-ok" id="t-ok">✓ Strength</button>
+<button class="tb tb-no" id="t-no">✗ Weakness</button>
+<button class="tb tb-cl" id="t-cl">Clear</button>
+</div>
+
+<button class="btn btn-a hid" id="mta-sub">See what the examiner thinks →</button>
+<div id="mta-res" class="hid"></div>
+<button class="btn btn-a hid" id="mta-rw-btn">Now fix the weakest part →</button>
+<div id="mta-rw" class="hid">
+<div class="card">
+<p>The weakest sentence: <em>"This shows that apartheid was bad."</em></p>
+<p class="sm soft">This is a value judgement with no analysis. Rewrite it so it explains what the language reveals about the gap between the government's words and reality.</p>
+<textarea id="rw-a" placeholder="Rewrite the sentence..."></textarea>
+<button class="btn btn-a mt" id="rw-sub">See a strong version</button>
+</div>
+<div id="rw-model" class="hid">
+<div class="fb fb-i"><div class="fb-tag">A stronger version</div><p>Verwoerd's use of the word "development" is significant because it frames forced racial separation as a positive policy, hiding the reality that "separate development" meant the removal of non-White South Africans from their homes and their confinement to under-resourced Bantustans.</p></div>
+<p class="sm soft">Notice how this names specific language, explains the gap between words and reality, and uses that gap as evidence.</p>
+</div>
+</div>
+<button class="btn btn-a hid" id="go13">Ready for the real test →</button>
+</div>
+
+<!-- S13: PRACTICE INTRO -->
+<div class="screen" id="s13">
+<button class="back" onclick="go('s12')">← Back</button>
+<div class="tag">Practice: exam conditions</div>
+<h1>Fresh source. No hints. Just you.</h1>
+<div class="src">
+<div class="src-meta"><strong>Source B</strong>: Extract from a letter by Robert Sobukwe, leader of the Pan Africanist Congress (PAC), smuggled from Robben Island prison, 1964. Sobukwe was imprisoned after the Sharpeville protests in 1960 and held under special legislation allowing indefinite detention without trial.</div>
+<div class="src-text">"They tell the world they are developing us. They say we will govern ourselves in our own areas. But I ask: which areas? The 13% of land they have allocated to 80% of the population? They call it separate development. We call it what it is: dispossession dressed in the language of freedom. The bars on my window are more honest than their speeches in parliament."</div>
+</div>
+<p class="sm soft">Four questions. No skills guides on Q1–Q3. A paragraph guide before Q4. You'll get feedback after each answer.</p>
+<button class="btn btn-a" id="go14">Start practice →</button>
+</div>
+
+<!-- S13a: TEACHER TIP -->
+<div class="screen" id="s13a">
+<button class="back" onclick="go('s13')">← Back</button>
+<div class="tip">
+<div class="tip-head">💡 Teacher's tip: how to save time on the paragraph</div>
+<p class="sm">Before you answer any source questions, <strong>read the paragraph question first</strong>. Then, as you work through each source for the earlier questions, you're already collecting what you need for the paragraph.</p>
+<p class="sm" style="margin-top:.5rem">Draw a quick table like this in your answer book:</p>
+
+<table class="tip-table">
+<thead><tr><th>Source</th><th>Relevant info</th><th>Supports / Challenges</th></tr></thead>
+<tbody>
+<tr><td>A</td><td><em>Key quote or paraphrase</em></td><td><em>Supports / Challenges / To a large extent...</em></td></tr>
+<tr><td>B</td><td><em>Key quote or paraphrase</em></td><td><em>Supports / Challenges / To a large extent...</em></td></tr>
+<tr><td>C</td><td><em>...</em></td><td><em>...</em></td></tr>
+<tr><td>D</td><td><em>...</em></td><td><em>...</em></td></tr>
+</tbody>
+</table>
+
+<p class="sm">Fill it in as you go. By the time you reach the paragraph question, your plan is already done. You're not re-reading all the sources under pressure. You're writing.</p>
+</div>
+
+<p class="sm soft">In this interactive, we only have two sources. In the real exam, you'll have 4 or 5. The table works the same way. More rows, same method.</p>
+
+<button class="btn btn-a" id="go14real">Got it. Start practice →</button>
+</div>
+
+<!-- S14: PRACTICE Q1 -->
+<div class="screen" id="s14">
+<button class="back" onclick="go('s13a')">← Back</button>
+<div class="tag">Practice Q1 <span class="mc">2 marks</span></div>
+<div class="src-sticky"><div class="src-meta"><strong>Source B</strong>: Sobukwe, PAC leader, letter smuggled from Robben Island, 1964.</div><div class="src-text">"They tell the world they are developing us. They say we will govern ourselves in our own areas. But I ask: which areas? The 13% of land they have allocated to 80% of the population? They call it separate development. We call it what it is: dispossession dressed in the language of freedom. The bars on my window are more honest than their speeches in parliament."</div></div>
+<p>Refer to Source B. Identify TWO criticisms Sobukwe makes of separate development.</p>
+<div class="opts" data-q="pq1">
+<button class="opt" data-i="0"><span class="dot"></span><span>The land allocation is disproportionate (13% for 80% of the population), and the language of "development" disguises dispossession.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>The government refuses to allow Black South Africans to own property, and Sobukwe has been physically mistreated in prison.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>The PAC has been unfairly banned by the state, and the international community has failed to act against apartheid.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>The Bantustans lack proper schools and hospitals, and the government spends more on white education than Black education.</span></button>
+</div>
+<div id="pq1-fb" class="hid"></div>
+<button class="btn btn-a mt hid" id="go15">Next →</button>
+</div>
+
+<!-- S15: PRACTICE Q2 -->
+<div class="screen" id="s15">
+<button class="back" onclick="go('s14')">← Back</button>
+<div class="tag">Practice Q2 <span class="mc">4 marks</span></div>
+<div class="src-sticky"><div class="src-meta"><strong>Source B</strong>: Sobukwe, PAC leader, letter smuggled from Robben Island, 1964.</div><div class="src-text">"They tell the world they are developing us. They say we will govern ourselves in our own areas. But I ask: which areas? The 13% of land they have allocated to 80% of the population? They call it separate development. We call it what it is: dispossession dressed in the language of freedom. The bars on my window are more honest than their speeches in parliament."</div></div>
+<p>What is Sobukwe's message about the relationship between the government's language and the reality of its policies?</p>
+<div class="opts" data-q="pq2">
+<button class="opt" data-i="0"><span class="dot"></span><span>The government is sincere in its intentions but incompetent in delivering separate development. The problem is execution, not the principle behind it.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>The government uses the language of development and freedom to disguise dispossession, and Sobukwe contrasts this rhetoric with material facts to expose it.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>Sobukwe is expressing personal frustration about his own imprisonment rather than making a structured political argument about government language.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>Sobukwe is calling for immediate armed resistance against the state, using the government's dishonest language as justification for a violent uprising.</span></button>
+</div>
+<div id="pq2-fb" class="hid"></div>
+<button class="btn btn-a mt hid" id="go16">Next →</button>
+</div>
+
+<!-- S16: PRACTICE Q3 -->
+<div class="screen" id="s16">
+<button class="back" onclick="go('s15')">← Back</button>
+<div class="tag">Practice Q3 <span class="mc">3 marks</span></div>
+<div class="src-sticky"><div class="src-meta"><strong>Source B</strong>: Sobukwe, PAC leader, letter smuggled from Robben Island, 1964.</div><div class="src-text">"They tell the world they are developing us. They say we will govern ourselves in our own areas. But I ask: which areas? The 13% of land they have allocated to 80% of the population? They call it separate development. We call it what it is: dispossession dressed in the language of freedom. The bars on my window are more honest than their speeches in parliament."</div></div>
+<p>How reliable is Source B as evidence of the failure of separate development?</p>
+<div class="opts" data-q="pq3">
+<button class="opt" data-i="0"><span class="dot"></span><span>Unreliable, because as a political prisoner and PAC leader Sobukwe had strong reasons to oppose the government, making his assessment one-sided.</span></button>
+<button class="opt" data-i="1"><span class="dot"></span><span>Completely reliable, because Sobukwe experienced apartheid directly and firsthand experience is the strongest possible evidence of a policy's failure.</span></button>
+<button class="opt" data-i="2"><span class="dot"></span><span>Reliable in citing verifiable facts (the 13% statistic) from direct experience, but shaped by his political role. Most useful as evidence of how opponents challenged rhetoric.</span></button>
+<button class="opt" data-i="3"><span class="dot"></span><span>Cannot be assessed, because a smuggled letter may have been altered in transit and without verifying its chain of custody we cannot judge reliability.</span></button>
+</div>
+<div id="pq3-fb" class="hid"></div>
+<button class="btn btn-a mt hid" id="go17">Next →</button>
+</div>
+
+<!-- S16a: GUIDE: PARAGRAPH -->
+<div class="screen" id="s16a">
+<button class="back" onclick="go('s16')">← Back</button>
+<div class="guide-tag">How to answer: Paragraph questions</div>
+<div class="guide-h">8 marks. 5 moves.</div>
+<div class="guide-stems">
+<p>The exam will ask you things like:</p>
+<em>"Using the sources AND your own knowledge, write a paragraph explaining…"</em>
+<em>"To what extent do the sources support the view that…? Write a paragraph."</em>
+</div>
+<p class="guide-body">This is worth 6–8 marks. It's where everything comes together: extraction, interpretation, evaluation, evidence use, AND your own knowledge. The paragraph question is asking you to <strong>build a short argument</strong>.</p>
+
+<div class="card">
+<p class="sm" style="font-weight:600;font-family:system-ui,sans-serif;color:var(--teal);margin-bottom:.5rem">The paragraph skeleton. Tap each slot to reveal what goes there.</p>
+<div class="scaffold" id="para-scaffold">
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkParaSlots()">
+<div class="slot-header"><span class="slot-label">1. Topic sentence</span><span class="slot-tap">Tap to reveal</span></div>
+<div class="slot-body">
+<p>Answer the question directly. Don't waffle. Don't give background. Your first sentence should tell the examiner your argument.</p>
+<em>"Different groups used language in opposing ways to either defend or challenge apartheid."</em>
+<div class="slot-marks">1 mark. But it controls everything that follows.</div>
+</div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkParaSlots()">
+<div class="slot-header"><span class="slot-label">2. Source evidence #1</span><span class="slot-tap">Tap to reveal</span></div>
+<div class="slot-body">
+<p>Pull your first piece of evidence from the source. Quote briefly, then explain what it shows.</p>
+<em>"Verwoerd described forced separation as 'development,' using the language of progress to disguise dispossession (Source A)."</em>
+<div class="slot-marks">2 marks (evidence + analysis).</div>
+</div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkParaSlots()">
+<div class="slot-header"><span class="slot-label">3. Source evidence #2</span><span class="slot-tap">Tap to reveal</span></div>
+<div class="slot-body">
+<p>Pull a second piece of evidence from a different source. In the real exam, the question will name 4 or 5 sources. Draw from all the relevant ones, not just one.</p>
+<em>"Sobukwe directly challenged this framing, calling the policy 'dispossession dressed in the language of freedom' (Source B)."</em>
+<div class="slot-marks">2 marks (evidence + analysis).</div>
+</div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkParaSlots()">
+<div class="slot-header"><span class="slot-label">4. Own knowledge</span><span class="slot-tap">Tap to reveal</span></div>
+<div class="slot-body">
+<p>Add something the sources don't tell you. This proves you know the topic, not just the sources. It must connect to your argument. Don't just drop a random fact.</p>
+<em>"The reality of 'separate development' was the Bantustan system, where 80% of the population was confined to just 13% of the land with minimal resources."</em>
+<div class="slot-marks">2 marks. This is where most learners lose marks. They forget to go beyond the source.</div>
+</div>
+</div>
+<div class="scaffold-slot" onclick="this.classList.add('slot-open');checkParaSlots()">
+<div class="slot-header"><span class="slot-label">5. Conclusion</span><span class="slot-tap">Tap to reveal</span></div>
+<div class="slot-body">
+<p>One sentence. Return to the question. Close the loop.</p>
+<em>"Language was therefore a tool of power on both sides: used by the state to justify oppression and by its opponents to expose the truth behind the rhetoric."</em>
+<div class="slot-marks">1 mark. But without it, your paragraph feels unfinished.</div>
+</div>
+</div>
+</div>
+</div>
+
+<button class="btn btn-a" id="guide-para-next">Now check yourself →</button>
+</div>
+
+<!-- S16a2: GUIDE: PARAGRAPH (checklist) -->
+<div class="screen" id="s16a2">
+<button class="back" onclick="go('s16a')">← Back</button>
+<div class="guide-tag">How to answer: Paragraph questions</div>
+<div class="guide-h">Before you write.</div>
+
+<div class="checklist">
+<h3>Before you write, check:</h3>
+<label><input type="checkbox"> Does my first sentence actually answer the question?</label>
+<label><input type="checkbox"> Have I used evidence from all the relevant sources (usually 4 or 5 in the exam)?</label>
+<label><input type="checkbox"> Have I explained what each piece of evidence <em>proves</em>?</label>
+<label><input type="checkbox"> Have I added own knowledge (not just the source)?</label>
+<label><input type="checkbox"> Does my last sentence link back to the question?</label>
+</div>
+
+<div class="trap">
+<div class="trap-head">⚠️ The trap that kills your mark</div>
+<p>Writing a long answer with no structure. If the examiner can't find your argument, your evidence, and your analysis, they can't give you marks, even if the information is there somewhere. Structure isn't optional. It's how marks get counted.</p>
+</div>
+
+<button class="btn btn-a" id="guide-para-go">Got it. Now write yours →</button>
+</div>
+
+<!-- S17: PRACTICE Q4 PARAGRAPH -->
+<div class="screen" id="s17">
+<button class="back" onclick="go('s16a2')">← Back to guide</button>
+<div class="tag">Practice Q4 <span class="mc">8 marks</span></div>
+<p>Using Sources A AND B and your own knowledge, write a paragraph explaining how different groups used language to either defend or challenge apartheid.</p>
+
+<div class="card" style="background:var(--teal-bg);border:1.5px solid var(--teal);padding:.75rem 1rem;margin-bottom:.6rem">
+<p class="sm" style="font-family:system-ui,sans-serif;font-weight:600;color:var(--teal);margin-bottom:.2rem">Use all the relevant sources</p>
+<p class="sm">In the real exam, paragraph questions typically refer to 4 or 5 sources. Not every source will be equally useful for your argument, but you need to engage with all the ones that are relevant to the question. Ignoring a relevant source costs you marks. Here we have two. In your exam, you might have five. Read the question, identify which sources speak to it, and make sure each one appears in your answer.</p>
+</div>
+
+<div class="src-toggle" onclick="this.classList.toggle('src-open')">
+<div class="src-toggle-head"><strong>Source A</strong>: Verwoerd, 1962 <span class="src-arrow">▸</span></div>
+<div class="src-toggle-body">
+<div class="src-meta">Extract from a speech by Hendrik Verwoerd, PM of South Africa, to the House of Assembly, January 1962.</div>
+<div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div>
+</div>
+</div>
+
+<div class="src-toggle" onclick="this.classList.toggle('src-open')">
+<div class="src-toggle-head"><strong>Source B</strong>: Sobukwe, 1964 <span class="src-arrow">▸</span></div>
+<div class="src-toggle-body">
+<div class="src-meta">Extract from a letter by Robert Sobukwe, PAC leader, smuggled from Robben Island prison, 1964.</div>
+<div class="src-text">"They tell the world they are developing us. They say we will govern ourselves in our own areas. But I ask: which areas? The 13% of land they have allocated to 80% of the population? They call it separate development. We call it what it is: dispossession dressed in the language of freedom. The bars on my window are more honest than their speeches in parliament."</div>
+</div>
+</div>
+
+<textarea id="pp" placeholder="Write your paragraph here..."></textarea>
+<div class="wc" id="pp-wc">0 / 250 words</div>
+<button class="btn btn-a mt" id="go18">Submit all practice answers →</button>
+</div>
+
+<!-- S18: RESULTS (scores) -->
+<div class="screen" id="s18">
+<div class="tag">Your results</div>
+<h1>Here's how you did.</h1>
+<div class="rg" id="res-g"></div>
+<button class="btn btn-a mt" onclick="go('s18a')">See skills breakdown →</button>
+</div>
+
+<!-- S18a: RESULTS (breakdown + feedback) -->
+<div class="screen" id="s18a">
+<button class="back" onclick="go('s18')">← Back to scores</button>
+<div class="tag">Your results</div>
+<div class="card" id="res-bars"><h3 style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:700;margin-bottom:.6rem;color:var(--soft)">Skills breakdown (practice)</h3><div id="lbars"></div></div>
+<div class="card" id="res-mta"></div>
+<div class="card" id="res-fb"></div>
+<button class="btn btn-a mt" onclick="go('s18b')">See model paragraph →</button>
+</div>
+
+<!-- S18b: RESULTS (model answer) -->
+<div class="screen" id="s18b">
+<button class="back" onclick="go('s18a')">← Back to breakdown</button>
+<div class="tag">Your results</div>
+
+<div id="res-model" class="card">
+<h3 style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:700;margin-bottom:.6rem;color:var(--soft)">Model paragraph for Q4</h3>
+<div class="fb fb-i"><div class="fb-tag">Full marks response</div><p>The apartheid government and its opponents used language in fundamentally different ways. Source A shows Verwoerd describing forced separation as "development" and "full opportunities for self-government," framing dispossession as empowerment. This language was deliberately chosen to make apartheid appear reasonable domestically and internationally. Source B exposes this rhetorical strategy. Sobukwe directly challenges "separate development" by pointing to the material reality it concealed: 13% of land for 80% of the population. His phrase "dispossession dressed in the language of freedom" captures the central anti-apartheid argument: the government's words were designed to obscure, not describe, reality. The contrast reveals how language became a battleground, with the government using it to legitimise and opponents using it to expose.</p></div>
+<div class="card" style="background:var(--alt)">
+<p class="sm"><strong>Topic sentence (1):</strong> Clear claim about language used differently.<br>
+<strong>Source A evidence (2):</strong> Specific quotes, analysed.<br>
+<strong>Source B evidence (2):</strong> Sobukwe's language and the 13% statistic.<br>
+<strong>Own knowledge (1):</strong> International context.<br>
+<strong>Analysis (1):</strong> Sources together reveal language as "battleground."<br>
+<strong>Conclusion (1):</strong> Returns to the question.</p>
+</div>
+</div>
+
+<div class="card" id="res-next"></div>
+<button class="btn btn-b mt" onclick="location.reload()">Start again</button>
+</div>
+
+</div>
+
+<script>
+const S={choice:null,fw:'',pts:0,scores:{h:{ex:0,in:0,ev:0,evi:0},p:{ex:0,in:0,ev:0,pa:0}},mta:{},mtaAcc:0,psel:{},done:new Set(),ptime:0,ptimeIv:null};
+const MAX_PTS=280;
+
+function addPts(n){
+S.pts+=n;const hud=document.getElementById('hud');
+document.getElementById('hud-pts').textContent=S.pts;
+hud.classList.add('pop');setTimeout(()=>hud.classList.remove('pop'),200);
+const pop=document.createElement('div');pop.className='pt-pop';pop.textContent='+'+n;
+document.body.appendChild(pop);setTimeout(()=>pop.remove(),1000);
+}
+
+const A={
+cq1:{c:0,pts:10,fb:{0:"Exactly. The post states she failed matric, taught herself differently, and wants to help. That's extraction: what does the source directly say?",1:"This is true (she is being paid) but it's not what the post presents as her reason. Extraction asks what the source claims, not what the small print reveals.",2:"The post doesn't mention building a brand or launching courses. You're inferring a motive the source doesn't state.",3:"This captures a theme but isn't directly stated. The post says 'smarter, not harder' but doesn't make a claim about talent versus technique."}},
+cq2:{c:0,pts:15,fb:{0:"You identified the mechanism (personal story builds trust), the redirection (link in bio), and the technique (emotional framing disguises a transaction). Strong interpretation.",1:"'Just how the creator funds her time' understates the financial relationship. The post exists because LearnFast Pro paid for it.",2:"This focuses on long-term career strategy but misses the immediate purpose: selling a specific product right now.",3:"The post uses encouragement, not pressure. 'Don't give up' is different from shaming people into buying."}},
+cq3:{c:0,pts:20,fb:{0:"Strong evaluation. You identified the limitation (financial incentive) and what the post IS useful for (understanding influencer marketing). That 'reliable for what?' question is key.",1:"Personal experience feels convincing, which is exactly why companies pay influencers to share it. You can't isolate the experience from the incentive.",2:"You're right that popularity doesn't prove effectiveness. But the paid partnership is the more significant factor here.",3:"She does have a reason to promote something ineffective: she's being paid to. The financial incentive outweighs reputation risk."}},
+hq1:{c:0,pts:10,fb:{0:"Well extracted. Both aims directly stated: 'full opportunities for self-government' and 'each group can preserve its own identity.'",1:"The source doesn't mention removing people from SA. Verwoerd speaks of 'their own area' within the country.",2:"This is the opposite of what Verwoerd describes. He advocates separation, not integration.",3:"Verwoerd makes no mention of military force. Extraction reports what the source says."}},
+hq2:{c:1,pts:15,fb:{1:"Strong interpretation. Positive language reframing oppression as empowerment. Same skill you used on the Instagram post.",0:"This takes Verwoerd's claims at face value. The Bantustans received a fraction of resources.",2:"Nothing signals an intention to dismantle apartheid. He's defending the policy.",3:"Parliamentary speeches on national policy are always carefully crafted. The word choices are deliberate."}},
+hq3:{c:2,pts:20,fb:{2:"Excellent. You identified the limitation and what it IS useful for. 'Useful for what?' separates L2 from L3.",0:"Authority doesn't equal reliability. Being PM gave Verwoerd the strongest motivation to present positively.",1:"The 'biased therefore useless' trap. Every source has a perspective. That doesn't make it useless.",3:"You can evaluate a source by examining authorship, purpose, context without corroboration."}},
+pq1:{c:0,pts:10,fb:{0:"Both criticisms directly stated: disproportionate land (13%/80%) and dishonest language.",1:"Neither property ownership nor torture mentioned in Source B.",2:"PAC banning and international inaction not in this extract.",3:"Education spending not mentioned in Source B."}},
+pq2:{c:1,pts:20,fb:{1:"Central argument (language as disguise), technique (contrasting rhetoric with facts), purpose (exposing dishonesty).",0:"'Dispossession dressed in the language of freedom' makes clear the policy itself is unjust, not just poorly delivered.",2:"Sobukwe uses specific statistics. This is political analysis, not personal venting.",3:"No call to arms in the source."}},
+pq3:{c:2,pts:20,fb:{2:"Nuanced. Strengths (specific claims), limitations (political motivation), usefulness (understanding how opponents challenged rhetoric).",0:"'Biased therefore unreliable' is always the wrong formula. The 13% statistic is verifiable.",1:"Direct experience is valuable but doesn't make someone the most authoritative voice on everything.",3:"Historians regularly work with imperfect provenance."}}
+};
+
+const MTA={
+0:{t:'weakness',e:"Too vague. Describes the topic but doesn't make a claim. An examiner would think: 'So what?'"},
+1:{t:'strength',e:"Identifies specific language and begins to explain its effect. Evidence-linked analysis earns marks."},
+2:{t:'weakness',e:"Value judgement with no analysis. 'Apartheid was bad' is not a historical argument."},
+3:{t:'strength',e:"Relevant own knowledge providing context. But needs linking back to the question."},
+4:{t:'weakness',e:"'Biased therefore untrustworthy.' Dismisses the source instead of explaining what it reveals."}
+};
+
+const screens=['s-intro','s0','s1','s2','s3','s4','s5','s6','s6a','s7','s7a','s8','s8a','s8a2','s8b','s9','s9a','s9b','s10','s11','s12','s13','s13a','s14','s15','s16','s16a','s16a2','s17','s18','s18a','s18b'];
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});document.getElementById('pf').style.width=((screens.indexOf(id)+1)/screens.length*100)+'%'}
+
+document.getElementById('go-start').addEventListener('click',()=>{document.getElementById('hud').classList.remove('hid');go('s0');startS0Timer()});
+
+function startS0Timer(){
+let t=10;const el=document.getElementById('s0-time'),timer=document.getElementById('s0-timer');
+const iv=setInterval(()=>{t--;el.textContent=t;if(t<=3)timer.classList.add('urgent');if(t<=0){clearInterval(iv);if(!S.choice){S.choice='share';document.querySelectorAll('#r-opts .opt')[0].classList.add('sel');document.getElementById('go1').classList.remove('hid')}}},1000);
+// Clear if they answer early
+const origClick=()=>{clearInterval(iv);timer.classList.remove('urgent')};
+document.querySelectorAll('#r-opts .opt').forEach(b=>b.addEventListener('click',origClick,{once:true}));
+}
+
+document.querySelectorAll('#r-opts .opt').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('#r-opts .opt').forEach(o=>o.classList.remove('sel'));b.classList.add('sel');S.choice=b.dataset.v;document.getElementById('go1').classList.remove('hid')})});
+document.getElementById('go1').addEventListener('click',()=>{addPts(5);go('s1')});
+
+const fw=document.getElementById('fw'),fwc=document.getElementById('fw-wc'),go2=document.getElementById('go2');
+fw.addEventListener('input',()=>{const c=fw.value.length;fwc.textContent=c+' / 70 characters';if(c>=70){fwc.classList.add('met');go2.disabled=false}else{fwc.classList.remove('met');go2.disabled=true}});
+go2.addEventListener('click',()=>{S.fw=fw.value.trim();addPts(10);go('s2')});
+
+function mcq(qid,nextBtn){
+const ct=document.querySelector(`[data-q="${qid}"]`);
+ct.querySelectorAll('.opt').forEach(o=>{o.addEventListener('click',()=>{
+if(S.done.has(qid))return;S.done.add(qid);
+const i=+o.dataset.i,c=A[qid].c,ok=i===c;
+ct.querySelectorAll('.opt').forEach(x=>{x.classList.add('lk');const xi=+x.dataset.i;if(xi===c){x.classList.add('ok');x.querySelector('.dot').textContent='✓'}else if(xi===i&&!ok){x.classList.add('no');x.querySelector('.dot').textContent='✗'}else x.classList.add('dim')});
+const fb=document.getElementById(qid+'-fb'),key=ok?c:i,cls=ok?'fb-ok':'fb-w',lbl=ok?'✓ Nice':'✗ Not quite';
+fb.innerHTML=`<div class="fb ${cls} mt"><div class="fb-tag">${lbl}</div><p>${A[qid].fb[key]}</p></div>`;fb.classList.remove('hid');
+if(ok)addPts(A[qid].pts);else addPts(Math.round(A[qid].pts*0.2));
+if(nextBtn)document.getElementById(nextBtn).classList.remove('hid');
+if(qid==='hq1')S.scores.h.ex=ok?2:0;if(qid==='hq2')S.scores.h.in=ok?3:0;if(qid==='hq3')S.scores.h.ev=ok?3:0;
+if(qid==='pq1'){S.psel.pq1=i;S.scores.p.ex=ok?2:0}
+if(qid==='pq2'){S.psel.pq2=i;S.scores.p.in=ok?4:0}
+if(qid==='pq3'){S.psel.pq3=i;S.scores.p.ev=ok?3:0}
+})});}
+
+mcq('cq1','go3');mcq('cq2','go4');mcq('cq3','go5');
+mcq('hq1','go8');mcq('hq2','go9');mcq('hq3','go10');
+mcq('pq1','go15');mcq('pq2','go16');mcq('pq3','go17');
+
+document.getElementById('go3').addEventListener('click',()=>go('s3'));
+document.getElementById('go4').addEventListener('click',()=>go('s4'));
+document.getElementById('go5').addEventListener('click',()=>{
+document.getElementById('fw-reflect').innerHTML=`<p class="sm soft" style="margin-bottom:.4rem">Here's what you wrote before we pulled it apart:</p><p class="sm" style="font-style:italic;background:var(--alt);padding:.8rem;border-radius:var(--r)">"${S.fw}"</p><p class="sm soft mt">Now you know the framework behind those instincts.</p>`;
+go('s5');});
+document.getElementById('go6').addEventListener('click',()=>go('s6'));
+document.getElementById('go7').addEventListener('click',()=>go('s6a'));
+document.getElementById('go8').addEventListener('click',()=>go('s7a'));
+document.getElementById('go9').addEventListener('click',()=>go('s8a'));
+document.getElementById('go10').addEventListener('click',()=>go('s9a'));
+
+document.getElementById('ev-sub').addEventListener('click',()=>{
+if(!document.getElementById('ev-a').value.trim())return;
+S.scores.h.evi=4;addPts(15);
+document.getElementById('hq4-fb').classList.remove('hid');
+document.getElementById('hq4-fb').innerHTML=`<div class="fb fb-i mt"><div class="fb-tag">Model answer</div><p>Verwoerd's 1962 speech shows how the apartheid government used careful word choices to make racial oppression sound acceptable. He calls forced separation "development" and claims it gives groups "full opportunities for self-government," turning a policy that took people's land and rights into something that sounds helpful. His insistence that the policy "does not rest on feelings of superiority" contradicts what apartheid actually did, showing how the government used language to defend the indefensible.</p></div><div class="card mt" style="background:var(--alt)"><p class="sm">☐ Did I make a clear claim about how language was used?<br>☐ Did I quote specific words from the source?<br>☐ Did I explain what those words reveal?<br>☐ Did I connect the language to the reality it hid?</p></div>`;
+document.getElementById('ev-sub').classList.add('hid');
+document.getElementById('go11').classList.remove('hid');
+});
+document.getElementById('go11').addEventListener('click',()=>{
+const cb={share:"At the start you said you'd share a post straight away if it spoke to you. After working through these sources, you've seen how much is hidden beneath what feels convincing. Verwoerd's speech felt convincing to its audience too.",check:"At the start you said you'd check who posted something and why. That instinct is exactly what historians do. Same question, different century.",scroll:"At the start you said you'd scroll past. Healthy scepticism is a start, but total dismissal means you miss what sources CAN tell you."};
+document.getElementById('tf-cb').innerHTML=`<p>${cb[S.choice]}</p>`;
+go('s11');});
+
+document.getElementById('go12').addEventListener('click',()=>go('s12'));
+
+let selS=null;
+document.querySelectorAll('.anno').forEach(sp=>{sp.addEventListener('click',()=>{selS=sp.dataset.s;document.getElementById('tbar').classList.add('vis');document.querySelectorAll('.anno').forEach(x=>x.style.outline='none');sp.style.outline='2px solid var(--accent)';sp.style.outlineOffset='2px'})});
+document.getElementById('t-ok').addEventListener('click',()=>{if(selS===null)return;const sp=document.querySelector(`[data-s="${selS}"]`);sp.classList.remove('t-no');sp.classList.add('t-ok');S.mta[selS]='strength';chkMTA()});
+document.getElementById('t-no').addEventListener('click',()=>{if(selS===null)return;const sp=document.querySelector(`[data-s="${selS}"]`);sp.classList.remove('t-ok');sp.classList.add('t-no');S.mta[selS]='weakness';chkMTA()});
+document.getElementById('t-cl').addEventListener('click',()=>{if(selS===null)return;const sp=document.querySelector(`[data-s="${selS}"]`);sp.classList.remove('t-ok','t-no');delete S.mta[selS];chkMTA()});
+function chkMTA(){if(Object.keys(S.mta).length>=3)document.getElementById('mta-sub').classList.remove('hid')}
+
+document.getElementById('mta-sub').addEventListener('click',()=>{
+document.getElementById('tbar').classList.remove('vis');document.getElementById('mta-sub').classList.add('hid');
+let m=0;for(const[s,t]of Object.entries(S.mta))if(MTA[s]&&MTA[s].t===t)m++;
+S.mtaAcc=m;addPts(m*5);
+let h='';for(let i=0;i<5;i++){const a=MTA[i],lt=S.mta[i]||'not tagged',ok=lt===a.t;
+h+=`<div style="margin-bottom:.6rem;padding:.7rem;background:${a.t==='strength'?'var(--ok-bg)':'var(--err-bg)'};border-radius:var(--r)"><p class="sm" style="margin-bottom:.2rem"><span style="color:${ok?'var(--ok)':'var(--err)'};font-weight:700">${ok?'✓':'✗'}</span> <strong>${a.t==='strength'?'Strength':'Weakness'}</strong> ${ok?'(you got this)':'(you tagged: '+lt+')'}</p><p class="sm">${a.e}</p></div>`}
+h+=`<p class="mt"><strong>You correctly identified ${m} out of 5.</strong></p>`;
+document.getElementById('mta-res').innerHTML=h;document.getElementById('mta-res').classList.remove('hid');
+document.getElementById('mta-rw-btn').classList.remove('hid')});
+
+document.getElementById('mta-rw-btn').addEventListener('click',()=>{document.getElementById('mta-rw-btn').classList.add('hid');document.getElementById('mta-rw').classList.remove('hid');document.getElementById('mta-rw').scrollIntoView({behavior:'smooth'})});
+document.getElementById('rw-sub').addEventListener('click',()=>{if(!document.getElementById('rw-a').value.trim())return;document.getElementById('rw-model').classList.remove('hid');document.getElementById('rw-sub').classList.add('hid');addPts(10);document.getElementById('go13').classList.remove('hid');document.getElementById('go13').scrollIntoView({behavior:'smooth'})});
+document.getElementById('go13').addEventListener('click',()=>go('s13'));
+document.getElementById('go14').addEventListener('click',()=>{
+go('s13a');
+});
+document.getElementById('go14real').addEventListener('click',()=>{
+go('s14');
+S.ptime=0;
+document.getElementById('ptimer').classList.remove('hid');
+S.ptimeIv=setInterval(()=>{
+  S.ptime++;
+  const m=Math.floor(S.ptime/60),s=S.ptime%60;
+  document.getElementById('ptimer-val').textContent=m+':'+(s<10?'0':'')+s;
+},1000);
+});
+document.getElementById('go15').addEventListener('click',()=>go('s15'));
+document.getElementById('go16').addEventListener('click',()=>go('s16'));
+document.getElementById('go17').addEventListener('click',()=>go('s16a'));
+
+const pp=document.getElementById('pp'),pwc=document.getElementById('pp-wc');
+pp.addEventListener('input',()=>{const w=pp.value.trim().split(/\s+/).filter(x=>x).length;pwc.textContent=w+' / 250 words';if(w>250){pwc.classList.add('wc-over')}else{pwc.classList.remove('wc-over')}});
+
+document.getElementById('go18').addEventListener('click',()=>{
+if(S.psel.pq1===undefined||S.psel.pq2===undefined||S.psel.pq3===undefined){alert('Answer all multiple-choice questions first.');return}
+if(!pp.value.trim()){alert('Write a paragraph for Q4 before submitting.');return}
+S.scores.p.pa=4;addPts(15);
+if(S.ptimeIv){clearInterval(S.ptimeIv);S.ptimeIv=null}
+document.getElementById('ptimer').classList.add('hid');
+buildResults();go('s18')});
+
+function buildResults(){
+const h=S.scores.h,p=S.scores.p;const ht=h.ex+h.in+h.ev+h.evi,pt=p.ex+p.in+p.ev+p.pa;
+const pm=Math.floor(S.ptime/60),ps=S.ptime%60,pTimeStr=pm+':'+(ps<10?'0':'')+ps;
+document.getElementById('res-g').innerHTML=`<div class="rb"><div class="rn">${ht}<span style="font-size:.9rem;color:var(--faint)">/12</span></div><div class="rl">With support</div></div><div class="rb"><div class="rn">${pt}<span style="font-size:.9rem;color:var(--faint)">/17</span></div><div class="rl">Exam conditions</div></div><div class="rb"><div class="rn" style="color:var(--accent)">⚡ ${S.pts}<span style="font-size:.9rem;color:var(--faint)">/${MAX_PTS}</span></div><div class="rl">Total points</div></div><div class="rb"><div class="rn">⏱ ${pTimeStr}</div><div class="rl">Practice time</div></div>`;
+const lvls=[{n:'Extraction',s:p.ex,m:2,c:'var(--teal)'},{n:'Interpretation',s:p.in,m:4,c:'var(--accent)'},{n:'Evaluation',s:p.ev,m:3,c:'#7C3AED'},{n:'Paragraph',s:p.pa,m:8,c:'#059669'}];
+let weak=null,wp=1,bh='';
+lvls.forEach(l=>{const pc=l.m>0?l.s/l.m:0;if(pc<wp){wp=pc;weak=l.n}bh+=`<div class="lbar"><span class="lname">${l.n}</span><div class="ltrack"><div class="lfill" style="width:${pc*100}%;background:${l.c}"></div></div><span class="lsc">${l.s}/${l.m}</span></div>`});
+document.getElementById('lbars').innerHTML=bh;
+document.getElementById('res-mta').innerHTML=`<h3 style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:700;margin-bottom:.4rem;color:var(--soft)">Evaluative accuracy</h3><p>In "Mark This Answer" you correctly identified <strong>${S.mtaAcc} out of 5</strong> annotations.</p>`;
+const ns={Extraction:"Your extraction needs attention. Practice listing every factual claim a source makes before doing anything else.",Interpretation:"Your interpretation needs work. Ask: why these words? What did the creator want the audience to think?",Evaluation:"Move beyond 'biased therefore unreliable.' Ask: reliable FOR WHAT?",Paragraph:"Structure: claim, evidence, explain what the evidence proves, conclude."};
+document.getElementById('res-fb').innerHTML=`<h3 style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:700;margin-bottom:.4rem;color:var(--soft)">Your next step</h3><p>${ns[weak]||"Strong across all levels. Keep practising with different source types."}</p>`;
+let pfb='<h3 style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-family:system-ui,sans-serif;font-weight:700;margin-bottom:.6rem;color:var(--soft)">Practice question feedback</h3>';
+['pq1','pq2','pq3'].forEach((q,i)=>{const sel=S.psel[q],ok=sel===A[q].c;pfb+=`<div class="fb ${ok?'fb-ok':'fb-w'}" style="margin-bottom:.5rem"><div class="fb-tag">Q${i+1}: ${ok?'✓':'✗'}</div><p>${A[q].fb[sel]}</p></div>`});
+document.getElementById('res-next').innerHTML=pfb;
+}
+document.getElementById('pf').style.width=(1/screens.length*100)+'%';
+
+/* ===== GUIDE SCREEN INTERACTIONS ===== */
+
+// S6a: Highlight-the-source (Extraction guide)
+let hlDone=false;
+document.querySelectorAll('.hl-phrase').forEach(ph=>{ph.addEventListener('click',()=>{
+if(hlDone)return;hlDone=true;
+const idx=ph.dataset.hl;
+if(idx==='1'){
+  ph.classList.add('hl-ok');
+  document.querySelectorAll('.hl-phrase').forEach(x=>{if(x.dataset.hl!=='1')x.classList.add('hl-dim')});
+  document.getElementById('hl-fb').innerHTML='<div class="fb fb-ok mt"><div class="fb-tag">✓ That\'s extraction</div><p>The answer was sitting right there. Now do it on the Verwoerd source.</p></div>';
+  addPts(5);
+} else {
+  ph.classList.add('hl-no');
+  document.querySelector('[data-hl="1"]').classList.add('hl-ok');
+  document.querySelectorAll('.hl-phrase').forEach(x=>{if(x.dataset.hl!=='1'&&x.dataset.hl!==idx)x.classList.add('hl-dim')});
+  const reasons={0:"That tells you who was protesting, not what they were protesting against.",2:"That tells you what they did, not what they were protesting against."};
+  document.getElementById('hl-fb').innerHTML=`<div class="fb fb-w mt"><div class="fb-tag">✗ Not quite</div><p>${reasons[idx]} The answer is the highlighted phrase: "the government's decision to enforce Afrikaans as a medium of instruction."</p></div>`;
+}
+document.getElementById('hl-fb').classList.remove('hid');
+document.getElementById('guide-ext-go').classList.remove('hid');
+})});
+
+document.getElementById('guide-ext-go').addEventListener('click',()=>{addPts(5);go('s7')});
+
+// S7a: Flip cards (Interpretation guide)
+function checkFlips(){
+const f1=document.getElementById('flip1').classList.contains('flipped');
+const f2=document.getElementById('flip2').classList.contains('flipped');
+if(f1&&f2){document.getElementById('guide-int-go').classList.remove('hid')}
+}
+document.getElementById('guide-int-go').addEventListener('click',()=>{addPts(5);go('s8')});
+
+// S8a: Evaluation checklist + slider
+function checkEvalChecks(){
+const slots=document.querySelectorAll('#eval-checklist .scaffold-slot.slot-open');
+if(slots.length>=5){/* all revealed, no action needed */}
+}
+
+document.getElementById('slider1-go').addEventListener('click',()=>{
+addPts(5);go('s8b');
+});
+
+document.getElementById('slider2-go').addEventListener('click',()=>{
+document.getElementById('slider2-go').classList.add('hid');
+document.getElementById('slider-insight').classList.add('vis');
+document.getElementById('slider-insight').classList.remove('hid');
+document.getElementById('guide-eval-go').classList.remove('hid');
+document.getElementById('slider-insight').scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('guide-eval-go').addEventListener('click',()=>{addPts(5);go('s9')});
+document.getElementById('guide-eval-try').addEventListener('click',()=>{addPts(5);go('s8a2')});
+
+// S9a: Tap-to-order (Evidence guide)
+let orderCount=0;
+const orderCorrect=[1,2,3]; // data-order values in correct tap sequence
+let orderSeq=[];
+function placeOrder(el){
+if(el.classList.contains('placed')||el.classList.contains('correct')||el.classList.contains('wrong'))return;
+orderCount++;
+el.classList.add('placed');
+el.querySelector('.order-num').textContent=orderCount;
+orderSeq.push(+el.dataset.order);
+if(orderCount===3){
+  // Check if sequence is 1,2,3 (claim, evidence, analysis)
+  const correct=orderSeq[0]===1&&orderSeq[1]===2&&orderSeq[2]===3;
+  const frags=document.querySelectorAll('.order-frag');
+  if(correct){
+    frags.forEach(f=>f.classList.add('correct'));
+    document.getElementById('order-fb').innerHTML='<div class="fb fb-ok mt"><div class="fb-tag">✓ Claim. Evidence. Analysis.</div><p>That\'s the structure. Every time. Now write your own.</p></div>';
+    document.getElementById('order-fb').classList.remove('hid');
+    addPts(10);
+    document.getElementById('guide-evi-go').classList.remove('hid');
+  } else {
+    frags.forEach(f=>{if(!f.classList.contains('placed'))return; f.classList.add('wrong');f.classList.remove('placed')});
+    document.getElementById('order-fb').innerHTML='<div class="fb fb-w mt"><div class="fb-tag">✗ Not quite</div><p>Remember: start with your claim (what you\'re arguing), then your evidence (from the source), then your analysis (what the evidence proves). Try again.</p></div>';
+    document.getElementById('order-fb').classList.remove('hid');
+    document.getElementById('order-reset').classList.remove('hid');
+  }
+}
+}
+function resetOrder(){
+orderCount=0;orderSeq=[];
+document.querySelectorAll('.order-frag').forEach(f=>{
+  f.classList.remove('placed','wrong','correct');
+  f.querySelector('.order-num').textContent='';
+});
+document.getElementById('order-fb').classList.add('hid');
+document.getElementById('order-reset').classList.add('hid');
+}
+
+document.getElementById('guide-evi-go').addEventListener('click',()=>{addPts(5);go('s10')});
+document.getElementById('guide-evi-next').addEventListener('click',()=>{addPts(5);go('s9b')});
+
+// S16a: Scaffold builder (Paragraph guide)
+function checkParaSlots(){
+const slots=document.querySelectorAll('#para-scaffold .scaffold-slot.slot-open');
+if(slots.length>=5){
+  // All revealed, button is already visible (not hidden)
+}
+}
+
+document.getElementById('guide-para-go').addEventListener('click',()=>{addPts(5);go('s17')});
+document.getElementById('guide-para-next').addEventListener('click',()=>{addPts(5);go('s16a2')});
+
+</script>
+</body>
+</html>
