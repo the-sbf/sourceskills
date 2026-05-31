@@ -8,11 +8,11 @@
 :root {
   --bg: #F7F5F0; --surface: #FFF; --alt: #F0EDE6;
   --ink: #1C1917; --soft: #57534E; --faint: #A8A29E;
-  --accent: #B45309; --accent-l: #FEF3C7;
+  --accent: #7c3aed; --accent-l: #ede9fe;
   --ok: #166534; --ok-bg: #DCFCE7;
   --warn: #92400E; --warn-bg: #FEF9C3;
   --err: #991B1B; --err-bg: #FEE2E2;
-  --teal: #0F766E; --teal-bg: #CCFBF1;
+  --teal: #6d28d9; --teal-bg: #f5f3ff;
   --r: 10px; --sh: 0 1px 3px rgba(0,0,0,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -445,6 +445,46 @@ textarea,input[type="text"],input[type="range"]{font-size:16px}
   .flip-card{height:210px}
   .src-sticky{max-height:240px}
 }
+
+/* VERSION BADGE */
+.v-badge{display:inline-flex;align-items:center;gap:.35rem;background:var(--accent-l);color:var(--accent);padding:.3rem .7rem;border-radius:20px;font-family:system-ui,sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.04em;margin-bottom:.5rem}
+
+/* VOCABULARY TOOLTIPS */
+.vocab{border-bottom:2px dotted var(--accent);cursor:pointer;position:relative;font-style:inherit;transition:background .15s}
+.vocab:hover,.vocab:active{background:var(--accent-l)}
+.vocab-pop{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem .85rem;border-radius:var(--r);font-family:system-ui,sans-serif;font-size:.78rem;font-style:normal;line-height:1.5;width:max-content;max-width:260px;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:200}
+.vocab-pop::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+.vocab-pop.pop-vis{display:block;animation:up .2s ease}
+/* Keep popup on screen */
+.vocab-pop.pop-left{left:0;transform:none}
+.vocab-pop.pop-left::after{left:20px;transform:none}
+.vocab-pop.pop-right{left:auto;right:0;transform:none}
+.vocab-pop.pop-right::after{left:auto;right:20px;transform:none}
+
+/* PLAIN LANGUAGE TOGGLE */
+.plain-toggle{display:flex;align-items:center;gap:.4rem;font-family:system-ui,sans-serif;font-size:.78rem;color:var(--accent);cursor:pointer;background:none;border:none;padding:.4rem 0;font-weight:600;margin-top:.4rem;touch-action:manipulation}
+.plain-toggle:hover{text-decoration:underline}
+.plain-box{display:none;background:var(--accent-l);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;padding:.8rem 1rem;margin-top:.5rem;font-size:.86rem;line-height:1.65}
+.plain-box.plain-vis{display:block;animation:up .25s ease}
+.plain-label{font-family:system-ui,sans-serif;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:.3rem}
+
+@media(max-width:480px){
+  .vocab-pop{max-width:220px;font-size:.75rem;padding:.5rem .7rem}
+}
+
+/* VOCAB QUIZ */
+.vq-word{font-size:clamp(1.4rem,5vw,1.8rem);font-weight:400;font-style:italic;color:var(--accent);margin-bottom:.3rem;line-height:1.2}
+.vq-pron{font-size:.78rem;color:var(--faint);font-family:system-ui,sans-serif;margin-bottom:.8rem}
+.vq-progress{font-size:.72rem;font-family:system-ui,sans-serif;color:var(--faint);font-weight:600;letter-spacing:.08em;margin-bottom:.4rem}
+.vq-opts{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.6rem}
+.vq-opt{background:var(--surface);border:1.5px solid rgba(0,0,0,.1);border-radius:var(--r);padding:.85rem 1rem;font-size:.86rem;line-height:1.5;cursor:pointer;text-align:left;font-family:Georgia,serif;transition:all .15s;touch-action:manipulation}
+.vq-opt:hover:not(.vq-lk){border-color:var(--accent);background:rgba(109,40,217,.03)}
+.vq-opt.vq-ok{border-color:var(--ok);background:var(--ok-bg);cursor:default}
+.vq-opt.vq-no{border-color:var(--err);background:var(--err-bg);opacity:.5;cursor:default}
+.vq-opt.vq-dim{opacity:.35;cursor:default}
+.vq-score{display:flex;align-items:center;gap:.6rem;font-family:system-ui,sans-serif;font-size:.9rem;font-weight:700;color:var(--accent);margin-bottom:.5rem}
+.vq-score-bar{flex:1;height:8px;background:var(--alt);border-radius:4px;overflow:hidden}
+.vq-score-fill{height:100%;background:var(--ok);border-radius:4px;transition:width .3s}
 </style>
 </head>
 <body>
@@ -459,6 +499,7 @@ textarea,input[type="text"],input[type="range"]{font-size:16px}
 <div class="intro-emoji">🔍</div>
 <div class="intro-title">Read Between the Lines</div>
 <p class="intro-sub">Someone is trying to shape what you think. Can you spot how? An Instagram post. A political speech. A prisoner's letter. Same skills. Same game.</p>
+<p class="intro-sub" style="font-size:.82rem;color:var(--accent)">Difficult words are <span style="border-bottom:2px dotted var(--accent)">underlined</span>. Tap them for definitions. Tap "What does this actually mean?" to unpack any source.</p>
 <div class="intro-stats">
 <div class="intro-stat"><div class="intro-stat-num">19</div><div class="intro-stat-label">Questions</div></div>
 <div class="intro-stat"><div class="intro-stat-num">5</div><div class="intro-stat-label">Guides</div></div>
@@ -587,14 +628,44 @@ textarea,input[type="text"],input[type="range"]{font-size:16px}
 <button class="btn btn-a" id="go6">Take me to the real thing →</button>
 </div>
 
+<!-- S5a: VOCAB CHECK -->
+<div class="screen" id="s5a">
+<button class="back" onclick="go('s5')">← Back</button>
+<div class="tag">Vocab check</div>
+<h1>Words you'll need.</h1>
+<p class="sm soft">You're about to read political speeches and a prisoner's letter. Some of the language is deliberate, some is academic. Before you start, check you know these words.</p>
+
+<div id="vq-area">
+<div class="vq-progress" id="vq-prog">1 of 8</div>
+<div class="vq-word" id="vq-word"></div>
+<div class="vq-pron" id="vq-pron"></div>
+<div class="vq-opts" id="vq-opts"></div>
+<div id="vq-fb" class="hid"></div>
+</div>
+
+<div id="vq-done" class="hid">
+<div class="vq-score"><span id="vq-score-txt"></span><div class="vq-score-bar"><div class="vq-score-fill" id="vq-score-fill"></div></div></div>
+<p class="sm" id="vq-done-msg"></p>
+<p class="sm soft" style="margin-top:.5rem">These words are underlined in the sources. You can tap any of them for a reminder.</p>
+</div>
+
+<button class="btn btn-a hid" id="vq-next">Next word →</button>
+<button class="btn btn-a hid" id="go6real">Now read the source →</button>
+</div>
+
 <!-- S6: HISTORICAL SOURCE INTRO -->
 <div class="screen" id="s6">
-<button class="back" onclick="go('s5')">← Back</button>
+<button class="back" onclick="go('s5a')">← Back</button>
 <div class="tag">Learning: Source A</div>
 <h1>The source.</h1>
 <div class="src" id="srcA">
 <div class="src-meta"><strong>Source A</strong>: Extract from a speech by Hendrik Verwoerd, Prime Minister of South Africa, to the House of Assembly, January 1962. Verwoerd was the architect of grand apartheid and served as Prime Minister from 1958 until his assassination in 1966.</div>
 <div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div>
+<button class="plain-toggle" onclick="this.nextElementSibling.classList.toggle('plain-vis')">💬 What does this actually mean? ▾</button>
+<div class="plain-box">
+<div class="plain-label">In everyday terms</div>
+<p>Verwoerd is saying: "We're not oppressing anyone. We're helping each racial group grow separately, in their own areas, where they can run their own affairs. We don't think we're better than them. We just think different groups should live apart and develop on their own." He presents forced racial separation as something positive and fair. The reality was very different.</p>
+</div>
 </div>
 <p>Read it carefully. You'll need to come back to it for the next four questions.</p>
 <button class="btn btn-a" id="go7">Start →</button>
@@ -1000,6 +1071,11 @@ textarea,input[type="text"],input[type="range"]{font-size:16px}
 <div class="src">
 <div class="src-meta"><strong>Source B</strong>: Extract from a letter by Robert Sobukwe, leader of the Pan Africanist Congress (PAC), smuggled from Robben Island prison, 1964. Sobukwe was imprisoned after the Sharpeville protests in 1960 and held under special legislation allowing indefinite detention without trial.</div>
 <div class="src-text">"They tell the world they are developing us. They say we will govern ourselves in our own areas. But I ask: which areas? The 13% of land they have allocated to 80% of the population? They call it separate development. We call it what it is: dispossession dressed in the language of freedom. The bars on my window are more honest than their speeches in parliament."</div>
+<button class="plain-toggle" onclick="this.nextElementSibling.classList.toggle('plain-vis')">💬 What does this actually mean? ▾</button>
+<div class="plain-box">
+<div class="plain-label">In everyday terms</div>
+<p>Sobukwe is saying: "The government tells the world they're helping us develop. They say we'll govern ourselves. But where? On 13% of the land, while we're 80% of the people? They call it 'separate development.' We call it what it really is: they're taking everything from us and dressing it up in nice words. The prison bars on my window tell more truth than anything they say in parliament." He's exposing how the government uses positive language to hide the reality of what they're doing.</p>
+</div>
 </div>
 <p class="sm soft">Four questions. No skills guides on Q1–Q3. A paragraph guide before Q4. You'll get feedback after each answer.</p>
 <button class="btn btn-a" id="go14">Start practice →</button>
@@ -1179,6 +1255,10 @@ textarea,input[type="text"],input[type="range"]{font-size:16px}
 <div class="src-toggle-body">
 <div class="src-meta">Extract from a speech by Hendrik Verwoerd, PM of South Africa, to the House of Assembly, January 1962.</div>
 <div class="src-text">"We do not stand for the oppression of the non-White. We stand for the development of non-White peoples, each in their own area, where they will have full opportunities for self-government... Our policy is not one that rests on feelings of superiority, but on the conviction that differences between groups are best resolved by separate development, through which each group can preserve its own identity and develop according to its own character."</div>
+<button class="plain-toggle" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('plain-vis')">💬 What does this actually mean? ▾</button>
+<div class="plain-box">
+<p>He's saying: "We're not oppressing anyone. We're giving each group their own area to develop in. We don't think we're superior. We just believe groups should live separately." He presents forced separation as something positive.</p>
+</div>
 </div>
 </div>
 
@@ -1187,11 +1267,15 @@ textarea,input[type="text"],input[type="range"]{font-size:16px}
 <div class="src-toggle-body">
 <div class="src-meta">Extract from a letter by Robert Sobukwe, PAC leader, smuggled from Robben Island prison, 1964.</div>
 <div class="src-text">"They tell the world they are developing us. They say we will govern ourselves in our own areas. But I ask: which areas? The 13% of land they have allocated to 80% of the population? They call it separate development. We call it what it is: dispossession dressed in the language of freedom. The bars on my window are more honest than their speeches in parliament."</div>
+<button class="plain-toggle" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('plain-vis')">💬 What does this actually mean? ▾</button>
+<div class="plain-box">
+<p>He's saying: "The government tells the world they're helping us, but where exactly? On 13% of the land for 80% of the people? They call it development. We call it what it is: they're taking everything and using nice words to hide it. My prison bars are more honest than their speeches." He's exposing the gap between the government's words and reality.</p>
+</div>
 </div>
 </div>
 
 <textarea id="pp" placeholder="Write your paragraph here..."></textarea>
-<div class="wc" id="pp-wc">0 / 250 words</div>
+<div class="wc" id="pp-wc">0 / 120 words</div>
 <button class="btn btn-a mt" id="go18">Submit all practice answers →</button>
 </div>
 
@@ -1239,7 +1323,7 @@ textarea,input[type="text"],input[type="range"]{font-size:16px}
 
 <script>
 const S={choice:null,fw:'',pts:0,scores:{h:{ex:0,in:0,ev:0,evi:0},p:{ex:0,in:0,ev:0,pa:0}},mta:{},mtaAcc:0,psel:{},done:new Set(),ptime:0,ptimeIv:null};
-const MAX_PTS=280;
+const MAX_PTS=325;
 
 function addPts(n){
 S.pts+=n;const hud=document.getElementById('hud');
@@ -1269,8 +1353,8 @@ const MTA={
 4:{t:'weakness',e:"'Biased therefore untrustworthy.' Dismisses the source instead of explaining what it reveals."}
 };
 
-const screens=['s-intro','s0','s1','s2','s3','s4','s5','s6','s6a','s7','s7a','s8','s8a','s8a2','s8b','s9','s9a','s9b','s10','s11','s12','s13','s13a','s14','s15','s16','s16a','s16a2','s17','s18','s18a','s18b'];
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});document.getElementById('pf').style.width=((screens.indexOf(id)+1)/screens.length*100)+'%'}
+const screens=['s-intro','s0','s1','s2','s3','s4','s5','s5a','s6','s6a','s7','s7a','s8','s8a','s8a2','s8b','s9','s9a','s9b','s10','s11','s12','s13','s13a','s14','s15','s16','s16a','s16a2','s17','s18','s18a','s18b'];
+var go = function(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});document.getElementById('pf').style.width=((screens.indexOf(id)+1)/screens.length*100)+'%'}
 
 document.getElementById('go-start').addEventListener('click',()=>{document.getElementById('hud').classList.remove('hid');go('s0');startS0Timer()});
 
@@ -1314,7 +1398,7 @@ document.getElementById('go4').addEventListener('click',()=>go('s4'));
 document.getElementById('go5').addEventListener('click',()=>{
 document.getElementById('fw-reflect').innerHTML=`<p class="sm soft" style="margin-bottom:.4rem">Here's what you wrote before we pulled it apart:</p><p class="sm" style="font-style:italic;background:var(--alt);padding:.8rem;border-radius:var(--r)">"${S.fw}"</p><p class="sm soft mt">Now you know the framework behind those instincts.</p>`;
 go('s5');});
-document.getElementById('go6').addEventListener('click',()=>go('s6'));
+document.getElementById('go6').addEventListener('click',()=>go('s5a'));
 document.getElementById('go7').addEventListener('click',()=>go('s6a'));
 document.getElementById('go8').addEventListener('click',()=>go('s7a'));
 document.getElementById('go9').addEventListener('click',()=>go('s8a'));
@@ -1373,7 +1457,7 @@ document.getElementById('go16').addEventListener('click',()=>go('s16'));
 document.getElementById('go17').addEventListener('click',()=>go('s16a'));
 
 const pp=document.getElementById('pp'),pwc=document.getElementById('pp-wc');
-pp.addEventListener('input',()=>{const w=pp.value.trim().split(/\s+/).filter(x=>x).length;pwc.textContent=w+' / 250 words';if(w>250){pwc.classList.add('wc-over')}else{pwc.classList.remove('wc-over')}});
+pp.addEventListener('input',()=>{const w=pp.value.trim().split(/\s+/).filter(x=>x).length;pwc.textContent=w+' / 120 words';if(w>120){pwc.classList.add('wc-over')}else{pwc.classList.remove('wc-over')}});
 
 document.getElementById('go18').addEventListener('click',()=>{
 if(S.psel.pq1===undefined||S.psel.pq2===undefined||S.psel.pq3===undefined){alert('Answer all multiple-choice questions first.');return}
@@ -1505,6 +1589,209 @@ if(slots.length>=5){
 
 document.getElementById('guide-para-go').addEventListener('click',()=>{addPts(5);go('s17')});
 document.getElementById('guide-para-next').addEventListener('click',()=>{addPts(5);go('s16a2')});
+document.getElementById('go6real').addEventListener('click',()=>{addPts(5);go('s6')});
+
+/* ===== VOCAB QUIZ ===== */
+const VQ_ITEMS = [
+  {word:'oppression',pron:'uh-PREH-shun',
+   correct:`Using power to treat people cruelly or unfairly. Controlling and limiting their freedom.`,
+   wrong:[`A feeling of sadness or disappointment about something.`,`A formal discussion between two sides trying to reach agreement.`]},
+  {word:'segregation',pron:'seh-greh-GAY-shun',
+   correct:`Keeping groups of people apart from each other, usually by race. Under apartheid, this was enforced by law.`,
+   wrong:[`The process of bringing different groups together to live as equals.`,`A type of protest where people refuse to work until their demands are met.`]},
+  {word:'rhetoric',pron:'REH-tuh-rik',
+   correct:`Language designed to persuade or impress, often in a way that hides the full truth.`,
+   wrong:[`A type of question that doesn't need an answer.`,`The study of how languages change over time.`]},
+  {word:'legitimise',pron:'leh-JIT-ih-myze',
+   correct:`To make something seem acceptable, normal, or lawful, even when it may not be right.`,
+   wrong:[`To officially ban something by passing a law against it.`,`To investigate whether a claim or document is real.`]},
+  {word:'dispossession',pron:'dis-puh-ZEH-shun',
+   correct:`Taking away someone's property, land, or rights. Being stripped of what belongs to you.`,
+   wrong:[`The act of giving land or resources to people who need them.`,`A legal document that proves you own a piece of property.`]},
+  {word:'empowerment',pron:'em-POW-er-ment',
+   correct:`Giving people power, confidence, or the right to control their own lives and make decisions.`,
+   wrong:[`A type of energy source used to run factories and machines.`,`A government department that manages employment and wages.`]},
+  {word:'disproportionate',pron:'dis-pruh-POR-shun-ut',
+   correct:`Too large or too small compared to what is fair or expected. Out of balance.`,
+   wrong:[`Happening at exactly the right time and in the right amount.`,`Spread equally among all groups so that everyone gets the same share.`]},
+  {word:'corroboration',pron:'kuh-rob-uh-RAY-shun',
+   correct:`Evidence from a different source that supports or confirms what another source says.`,
+   wrong:[`A formal partnership between two organisations working toward the same goal.`,`The process of correcting errors in a written document before publishing.`]}
+];
+
+let vqIdx=0, vqCorrect=0, vqLocked=false;
+
+function renderVQ(){
+  const item=VQ_ITEMS[vqIdx];
+  document.getElementById('vq-prog').textContent=(vqIdx+1)+' of '+VQ_ITEMS.length;
+  document.getElementById('vq-word').textContent=item.word;
+  document.getElementById('vq-pron').textContent=item.pron;
+  document.getElementById('vq-fb').classList.add('hid');
+  document.getElementById('vq-next').classList.add('hid');
+  vqLocked=false;
+  
+  // Shuffle options
+  const opts=[{text:item.correct,ok:true},...item.wrong.map(w=>({text:w,ok:false}))];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  
+  const container=document.getElementById('vq-opts');
+  container.innerHTML='';
+  opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='vq-opt';
+    btn.textContent=o.text;
+    btn.addEventListener('click',()=>{
+      if(vqLocked)return;
+      vqLocked=true;
+      container.querySelectorAll('.vq-opt').forEach(b=>{
+        if(b.textContent===item.correct){b.classList.add('vq-ok')}
+        else if(b===btn&&!o.ok){b.classList.add('vq-no')}
+        else{b.classList.add('vq-dim')}
+      });
+      if(o.ok){
+        vqCorrect++;
+        document.getElementById('vq-fb').innerHTML='<div class="fb fb-ok mt"><div class="fb-tag">✓ Correct</div></div>';
+      } else {
+        document.getElementById('vq-fb').innerHTML='<div class="fb fb-w mt"><div class="fb-tag">✗ Not quite</div><p>The correct definition is highlighted in green. You\'ll see this word again in the sources.</p></div>';
+      }
+      document.getElementById('vq-fb').classList.remove('hid');
+      if(vqIdx<VQ_ITEMS.length-1){
+        document.getElementById('vq-next').classList.remove('hid');
+      } else {
+        // Quiz done
+        setTimeout(showVQResults,600);
+      }
+    });
+    container.appendChild(btn);
+  });
+}
+
+function showVQResults(){
+  document.getElementById('vq-area').classList.add('hid');
+  document.getElementById('vq-next').classList.add('hid');
+  const done=document.getElementById('vq-done');
+  done.classList.remove('hid');
+  document.getElementById('vq-score-txt').textContent=vqCorrect+' / '+VQ_ITEMS.length;
+  document.getElementById('vq-score-fill').style.width=(vqCorrect/VQ_ITEMS.length*100)+'%';
+  if(vqCorrect===VQ_ITEMS.length){
+    document.getElementById('vq-done-msg').textContent='All correct. You know these words. Now use them.';
+  } else if(vqCorrect>=6){
+    document.getElementById('vq-done-msg').textContent='Strong. A few to watch for. They\'re underlined in the sources so you can tap for a reminder.';
+  } else {
+    document.getElementById('vq-done-msg').textContent='Some of these are new to you. That\'s fine. They\'re underlined in the sources, so tap any word you\'re unsure about as you go.';
+  }
+  document.getElementById('go6real').classList.remove('hid');
+  addPts(vqCorrect*5);
+}
+
+document.getElementById('vq-next').addEventListener('click',()=>{
+  vqIdx++;
+  renderVQ();
+});
+
+// Init first question
+renderVQ();
+
+/* ===== VOCABULARY SUPPORT SYSTEM ===== */
+
+const VOCAB = {
+  // Multi-word phrases first (matched before single words)
+  'separate development': 'The official name for apartheid policy. It claimed each racial group should "develop" on its own, but in reality it meant forced segregation and unequal access to land and resources.',
+  'self-government': 'The right of a group to make their own laws and run their own affairs. Verwoerd claimed Black South Africans would have this in the Bantustans, but in practice they had very little real power.',
+  'medium of instruction': 'The language used for teaching in schools. The government wanted to force Black schools to teach in Afrikaans instead of English.',
+  'non-White': 'A term used under apartheid to refer to anyone who was not classified as White. It defined people by what they were not, rather than who they were. The term itself reflects the power structure of apartheid.',
+  // Single words
+  'oppression': 'Using power to treat people cruelly or unfairly. Controlling and limiting their freedom.',
+  'conviction': 'A strong belief or firm opinion about something.',
+  'superiority': 'The belief that one group is better or more important than another.',
+  'preserve': 'To keep something the way it is. To protect from change or loss.',
+  'identity': 'Who you are. What makes a person or group distinct from others.',
+  'resolved': 'Dealt with. Sorted out. Found a solution for.',
+  'allocated': 'Given out or set aside for a particular purpose. Here it means the government decided how much land each group would get.',
+  'dispossession': `Taking away someone's property, land, or rights. Being stripped of what belongs to you.`,
+  'parliament': `The building and institution where a country's laws are debated and made. In apartheid South Africa, only White people could be members of parliament.`,
+  'rhetoric': 'Language designed to persuade or impress, often in a way that is not completely honest.',
+  'legitimise': 'To make something seem acceptable or lawful, even when it may not be.',
+  'enforce': 'To make people follow a rule or law, using authority or force.',
+  'assassination': 'The murder of an important person, usually for political reasons.',
+  'legislation': 'Laws. Rules made by parliament or government.',
+  'indefinite': 'With no set end date. Could last forever.',
+  'detention': 'Being held or locked up, usually by the government or police.',
+};
+
+// Build regex: sort by length (longest first) to match phrases before single words
+const vocabKeys = Object.keys(VOCAB).sort((a,b) => b.length - a.length);
+const vocabRe = new RegExp('\\b(' + vocabKeys.join('|') + ')\\b', 'gi');
+
+// Track open popup so only one shows at a time
+let openPop = null;
+
+function closePopup(){
+  if(openPop){openPop.classList.remove('pop-vis');openPop=null}
+}
+
+function showPopup(el){
+  closePopup();
+  const pop = el.querySelector('.vocab-pop');
+  if(!pop) return;
+  pop.classList.add('pop-vis');
+  openPop = pop;
+  // Position check: keep on screen
+  requestAnimationFrame(()=>{
+    const r = pop.getBoundingClientRect();
+    pop.classList.remove('pop-left','pop-right');
+    if(r.left < 8) pop.classList.add('pop-left');
+    else if(r.right > window.innerWidth - 8) pop.classList.add('pop-right');
+  });
+}
+
+// Close popup when tapping elsewhere
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('.vocab')){closePopup()}
+});
+
+// Process all source text elements
+function processVocab(){
+  document.querySelectorAll('.src-text, .hl-src .src-text, .hl-src p').forEach(el => {
+    // Skip if already processed
+    if(el.dataset.vocabDone) return;
+    el.dataset.vocabDone = '1';
+    
+    let html = el.innerHTML;
+    // Don't process inside existing HTML tags
+    html = html.replace(vocabRe, (match) => {
+      const key = match.toLowerCase();
+      const def = VOCAB[key];
+      if(!def) return match;
+      return `<span class="vocab" onclick="event.stopPropagation();showPopup(this)">${match}<span class="vocab-pop">${def}</span></span>`;
+    });
+    el.innerHTML = html;
+  });
+  
+  // Also process source meta text for key terms
+  document.querySelectorAll('.src-meta').forEach(el => {
+    if(el.dataset.vocabDone) return;
+    el.dataset.vocabDone = '1';
+    
+    const metaVocab = ['assassination','legislation','indefinite','detention'];
+    let html = el.innerHTML;
+    metaVocab.forEach(word => {
+      const def = VOCAB[word];
+      if(!def) return;
+      const re = new RegExp('\\b(' + word + ')\\b', 'gi');
+      html = html.replace(re, (m) => `<span class="vocab" onclick="event.stopPropagation();showPopup(this)">${m}<span class="vocab-pop">${def}</span></span>`);
+    });
+    el.innerHTML = html;
+  });
+}
+
+// Run on load and after each screen transition
+processVocab();
+const _origGo = go;
+go = function(id){
+  _origGo(id);
+  setTimeout(processVocab, 50);
+};
 
 </script>
 </body>
